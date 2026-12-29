@@ -7,6 +7,7 @@ An app switcher for everything on [Brickey8171's GitHub Pages](https://brickey81
 - **Bar at the bottom:** holds the apps that are running, in the order you opened them. Tap an icon to switch. On a computer it slides away while an app is open; move the mouse to the bottom edge to bring it back. On phones and tablets an open app fills the screen: swipe in from the left edge, or tap the small handle there, to bring the bar out.
 - **Alt + ↑**, the browser's back button or "All apps" returns to the overview.
 - **Windows or List:** the switch at the top changes between big app windows and a card list with favorites, recent apps and sorting. Your choice is remembered.
+- **Edit:** sort the home screen by dragging, and remove or add back apps. This is saved in each visitor's own browser.
 - **Offline:** each app shows whether it works offline and whether this browser has saved it already. Opening an app once saves it. The switcher itself also opens offline after the first visit (`sw.js`).
 - **Install it:** the Install button at the top adds the launcher as an app (Chrome, Edge and other Chromium browsers). On iPhone and iPad it shows the steps for Safari.
 - **English and German:** follows the browser's language; the DE/EN button at the top switches it. German texts are in the `DE` list and each app's `de` line in `index.html`.
