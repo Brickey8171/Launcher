@@ -812,6 +812,8 @@ row.addEventListener('wheel', e => {   // every notch of a mouse wheel is one ap
   if (more > 0) move(more * Math.sign(d));
 }, { passive:false });
 for (const type of ['touchstart', 'pointerdown']) row.addEventListener(type, () => { if (gliding) halt(); }, { passive:true });
+// Pressing the button must not focus the window: that would move the row before the click is over.
+row.addEventListener('mousedown', e => { if (e.target.classList.contains('hit')) e.preventDefault(); });
 row.addEventListener('click', e => {   // clicking a neighbour brings it to the middle first
   if (!e.target.classList.contains('hit')) return;
   const app = apps.find(a => a.li.contains(e.target));
