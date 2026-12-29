@@ -75,10 +75,12 @@ body.in-app #row{overflow:hidden}
 .view svg{width:17px;height:17px;display:block}
 .view [aria-pressed=true]{background:var(--ink);color:var(--wall)}
 
+#lang{height:40px;min-width:36px;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:480px){header{gap:10px;padding-inline:16px}#gh{display:none}header #install{padding:0 11px}}
+
 /* Install */
 #install{height:40px;padding:0 16px;border-radius:9px;background:var(--ink);color:var(--wall);font-size:15px;font-weight:700}
 #install[hidden]{display:none}
-@media (max-width:480px){#install:not([hidden])+#gh{display:none}}
 dialog{border:1px solid #303448;border-radius:16px;background:#1b1d2a;color:#eeeef5;padding:22px;width:min(380px,calc(100vw - 32px))}
 dialog::backdrop{background:rgb(0 0 0/.6)}
 dialog h2{margin:0;font-size:21px}
@@ -159,7 +161,7 @@ nav .end{width:104px;flex:none}
 .touch.in-app #grip{display:block;position:fixed;z-index:7;left:0;top:70%;width:20px;height:76px;touch-action:none}
 #grip::before{content:"";position:absolute;left:3px;top:12px;width:5px;height:52px;border-radius:3px;background:#fff;opacity:.75;box-shadow:0 0 0 1px rgb(0 0 0/.35)}
 .touch.in-app #hint.on{display:block;position:fixed;z-index:7;left:calc(26px + env(safe-area-inset-left,0px));top:70%;margin:18px 0 0;max-width:min(270px,70vw);padding:9px 14px;border-radius:9px;background:#141824;color:#fff;font-size:15px;pointer-events:none}
-@media (max-width:700px){.view button{padding:0 11px}.view span{display:none}.about{height:166px}#all span,nav .end{display:none}#list{flex:1;min-width:0;justify-content:safe center}#list button{flex:0 1 42px;min-width:34px}nav{padding-inline:8px}}
+@media (max-width:700px){.view button{padding:0 11px}.view span{display:none}.about{height:166px;width:calc((100vw + var(--w))/2 - 16px)}.acts button:not([hidden])+a{display:none}#all span,nav .end{display:none}#list{flex:1;min-width:0;justify-content:safe center}#list button{flex:0 1 42px;min-width:34px}nav{padding-inline:8px}}
 @media (max-height:520px){.name{height:36px;margin-bottom:8px;font-size:24px}.about{height:58px}.about .net,.about p{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -172,6 +174,7 @@ nav .end{width:104px;flex:none}
     <button data-view="windows" aria-label="Windows"><svg viewBox="0 0 17 17" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2" width="10" height="13" rx="2"/><rect y="4" width="2" height="9" rx="1"/><rect x="15" y="4" width="2" height="9" rx="1"/></svg><span>Windows</span></button>
     <button data-view="list" aria-label="List"><svg viewBox="0 0 17 17" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="6.7" height="6.7" rx="1.6"/><rect x="9.3" y="1" width="6.7" height="6.7" rx="1.6"/><rect x="1" y="9.3" width="6.7" height="6.7" rx="1.6"/><rect x="9.3" y="9.3" width="6.7" height="6.7" rx="1.6"/></svg><span>List</span></button>
   </div>
+  <button id="lang"></button>
   <button id="install" hidden>Install</button>
   <a id="gh" href="https://github.com/Brickey8171">GitHub</a>
 </header>
@@ -213,17 +216,26 @@ nav .end{width:104px;flex:none}
    or preview (previews/<repo>-wide.webp and previews/<repo>-tall.webp).
    color is the page background, tile the colour behind the big icon (icons/big-<repo>.webp).
    offline: the app has a service worker, so it can be saved for offline.
+   about is the English description, de the German one.
    tab: opens in a tab of its own, for apps with a login that refuses to run inside another page.
    ------------------------------------------------------------------ */
 const APPS = [
-  { repo:'TT-Wrapped',  name:'Wrapped',             color:'#9ad0f7', tile:'#70b1d4', icon:'@icons/apple-touch-icon.png', kind:'Entertainment', updated:'2026-12-29', offline:true, about:'Turns your TikTok or Instagram data export into a year in review, card by card.' },
-  { repo:'Emberwing',   name:'Emberwing',           color:'#c7371f', tile:'#8f2415', icon:'@icons/apple-touch-icon.png', kind:'Game', updated:'2026-12-19', offline:true, about:'Dive the hills, ride the slopes and chase the sunset on a small dragon.' },
-  { repo:'Convertly',   name:'Convertly',           color:'#ff8a57', tile:'#c9572e', icon:'icons/convertly.svg',         kind:'Utilities', updated:'2026-12-18', offline:true, about:'Converts images, audio, video, documents and spreadsheets.' },
-  { repo:'Lebenslauf',  name:'Lebenslauf-Ersteller',color:'#d3dfea', tile:'#142f48', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-27', offline:true, about:'Makes a CV and a matching cover letter, then saves them as PDF.' },
-  { repo:'Kochen',      name:'Kochbudget',          color:'#f5c84b', tile:'#693c27', icon:'@icons/apple-touch-icon.png', kind:'Lifestyle', updated:'2026-11-24', offline:true, about:'Plans a week of dinners and the shopping list, with Austrian supermarket prices.' },
-  { repo:'Kiln',        name:'Kiln',                color:'#2b579a', tile:'#193e74', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-23', offline:true, about:'A word processor that opens and saves Word files and works offline.' },
-  { repo:'B-sel-Music', name:"Brösel's Gramophone", color:'#3b7035', tile:'#4e7f3c', icon:'icons/gramophone.svg',        kind:'Music', updated:'2026-11-01', offline:true, about:'A pixel hedgehog plays an endless tune, even while you use other apps.' },
-  { repo:'MusicMover',  name:'MusicMover',          color:'#8a4bf0', tile:'#21143f', icon:'icons/musicmover.svg', kind:'Music', updated:'2026-12-29', tab:true, about:'Copies your liked songs and playlists from one Spotify account to another.' }
+  { repo:'TT-Wrapped',  name:'Wrapped',             color:'#9ad0f7', tile:'#70b1d4', icon:'@icons/apple-touch-icon.png', kind:'Entertainment', updated:'2026-12-29', offline:true, about:'Turns your TikTok or Instagram data export into a year in review, card by card.',
+    de:'Macht aus deinen TikTok- oder Instagram-Daten einen Jahresrückblick, Karte für Karte.' },
+  { repo:'Emberwing',   name:'Emberwing',           color:'#c7371f', tile:'#8f2415', icon:'@icons/apple-touch-icon.png', kind:'Game', updated:'2026-12-19', offline:true, about:'Dive the hills, ride the slopes and chase the sunset on a small dragon.',
+    de:'Stürz dich die Hügel hinab und jage mit einem kleinen Drachen dem Sonnenuntergang nach.' },
+  { repo:'Convertly',   name:'Convertly',           color:'#ff8a57', tile:'#c9572e', icon:'icons/convertly.svg',         kind:'Utilities', updated:'2026-12-18', offline:true, about:'Converts images, audio, video, documents and spreadsheets.',
+    de:'Wandelt Bilder, Audio, Videos, Dokumente und Tabellen um.' },
+  { repo:'Lebenslauf',  name:'Lebenslauf-Ersteller',color:'#d3dfea', tile:'#142f48', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-27', offline:true, about:'Makes a CV and a matching cover letter, then saves them as PDF.',
+    de:'Erstellt einen Lebenslauf mit passendem Anschreiben und speichert beides als PDF.' },
+  { repo:'Kochen',      name:'Kochbudget',          color:'#f5c84b', tile:'#693c27', icon:'@icons/apple-touch-icon.png', kind:'Lifestyle', updated:'2026-11-24', offline:true, about:'Plans a week of dinners and the shopping list, with Austrian supermarket prices.',
+    de:'Plant Abendessen und Einkauf für die Woche, mit österreichischen Supermarktpreisen.' },
+  { repo:'Kiln',        name:'Kiln',                color:'#2b579a', tile:'#193e74', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-23', offline:true, about:'A word processor that opens and saves Word files and works offline.',
+    de:'Eine Textverarbeitung, die Word-Dateien öffnet und speichert und auch offline läuft.' },
+  { repo:'B-sel-Music', name:"Brösel's Gramophone", color:'#3b7035', tile:'#4e7f3c', icon:'icons/gramophone.svg',        kind:'Music', updated:'2026-11-01', offline:true, about:'A pixel hedgehog plays an endless tune, even while you use other apps.',
+    de:'Ein Pixel-Igel spielt eine endlose Melodie, auch während du andere Apps nutzt.' },
+  { repo:'MusicMover',  name:'MusicMover',          color:'#8a4bf0', tile:'#21143f', icon:'icons/musicmover.svg', kind:'Music', updated:'2026-12-29', tab:true, about:'Copies your liked songs and playlists from one Spotify account to another.',
+    de:'Kopiert deine Lieblingssongs und Playlists von einem Spotify-Konto auf ein anderes.' }
 ].map((a, i) => ({ ...a, preview:true, place:i }));
 
 const HIDE = [];                       // repo names to leave out, e.g. ['Kiln']
@@ -239,6 +251,55 @@ const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catc
 const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
 let apps = [], current = null, focused = null;
+
+/* ---------- languages ---------- */
+/* English is written in the page and the code; this turns it into German.
+   A text that is missing here simply stays English. */
+const DE = {
+  'brings you back here from any app':'bringt dich aus jeder App hierher zurück',
+  'View':'Ansicht', 'Windows':'Fenster', 'List':'Liste', 'Install':'Installieren', 'App list':'App-Liste', 'App bar':'App-Leiste',
+  'All apps':'Alle Apps', 'Favorites':'Favoriten', 'Recent':'Zuletzt', 'Sort by':'Sortieren nach', 'Featured':'Empfohlen', 'Last updated':'Zuletzt aktualisiert',
+  'Look for new apps':'Nach neuen Apps suchen', 'Show the app bar':'App-Leiste zeigen',
+  'Swipe from the left edge to switch apps':'Wisch vom linken Rand, um die App zu wechseln',
+  'Apps you open show up here':'Geöffnete Apps erscheinen hier', 'Apps you open show up here.':'Hier erscheinen Apps, die du geöffnet hast.',
+  'Tap the star on an app to keep it here.':'Tippe bei einer App auf den Stern, um sie hier zu sammeln.',
+  'Install on iPhone or iPad':'Auf iPhone oder iPad installieren',
+  'Tap Share. In newer versions of Safari it is inside the ••• menu.':'Tippe auf „Teilen“. In neueren Safari-Versionen steckt es im Menü •••.',
+  'Choose “Add to Home Screen”, then “Add”.':'Wähle „Zum Home-Bildschirm“ und dann „Hinzufügen“.', 'Got it':'Verstanden',
+  'Open':'Öffnen', 'Open app':'App öffnen', 'Open in new tab':'In neuem Tab öffnen', 'Go back':'Fortsetzen', 'Close':'Schließen', 'New tab':'Neuer Tab', 'Source':'Quellcode', 'Favorite':'Favorit',
+  'Saved for offline':'Offline gespeichert', 'Needs internet':'Braucht Internet', 'Works offline':'Funktioniert offline',
+  'Works offline once opened':'Offline nutzbar, sobald geöffnet', 'Not saved yet, needs internet':'Nicht gespeichert, braucht Internet',
+  "GitHub can't be reached right now, so this is the saved list.":'GitHub ist gerade nicht erreichbar. Das ist die gespeicherte Liste.',
+  'The list is up to date.':'Die Liste ist aktuell.', 'New apps added:':'Neue Apps hinzugefügt:',
+  'Entertainment':'Unterhaltung', 'Game':'Spiel', 'Utilities':'Werkzeuge', 'Productivity':'Produktivität', 'Music':'Musik'
+};
+let lang = store.get('switcher-lang') || (/^de/i.test(navigator.language) ? 'de' : 'en');
+const t = text => lang === 'de' && DE[text] || text;
+const fixed = [];                      // the page's own texts, each with its English original
+for (const n of document.querySelectorAll('header *, main *, nav, nav *, dialog *, #grip, #hint, #grid')) {
+  for (const a of ['aria-label', 'title']) if (DE[n.getAttribute(a)]) { const en = n.getAttribute(a); fixed.push(() => n.setAttribute(a, t(en))); }
+  for (const c of n.childNodes) if (c.nodeType === 3 && DE[c.data.trim()]) { const en = c.data; fixed.push(() => c.data = en.replace(en.trim(), t(en.trim()))); }
+}
+function speak(l){
+  lang = l;
+  root.lang = l;
+  fixed.forEach(f => f());
+  $('#lang').textContent = l === 'de' ? 'EN' : 'DE';
+  $('#lang').title = l === 'de' ? 'Show in English' : 'Auf Deutsch anzeigen';
+  $('#lang').setAttribute('aria-label', $('#lang').title);
+  apps.forEach(a => { words(a); check(a); });
+  marks(); fill();
+}
+/* The texts of one app, in the window view and on its card. */
+function words(app){
+  const label = (n, text) => n.setAttribute('aria-label', `${t(text)}: ${app.name}`);
+  for (const p of [app.text1, app.text2]) p.textContent = lang === 'de' && app.de || app.about;
+  app.type.textContent = t(app.kind || '');
+  app.quit.textContent = app.shut.textContent = t('Close'); label(app.quit, 'Close'); label(app.shut, 'Close');
+  app.more.textContent = t('New tab'); label(app.more, 'New tab');
+  app.code.textContent = t('Source'); label(app.code, 'Source');
+  label(app.star, 'Favorite');
+}
 
 /* ---------- colour ---------- */
 const rgb = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16));
@@ -287,14 +348,13 @@ function add(app){
   const hit = link('hit', ''); hit.tabIndex = -1; hit.setAttribute('aria-hidden', 'true');
   app.win = el('div', { className:'win' }, page, hit);
   app.slot = el('div', { className:'slot' }, app.win);
-  app.go = link('go', 'Open');
-  app.go.setAttribute('aria-label', 'Open ' + app.name);
-  app.quit = el('button', { className:'plain', textContent:'Close', hidden:true, onclick:() => { quit(app); app.go.focus(); } });
-  app.quit.setAttribute('aria-label', 'Close ' + app.name);
+  app.go = link('go', '');
+  app.more = el('a', { className:'plain', href:app.url, target:'_blank', rel:'noopener' });
+  app.quit = el('button', { className:'plain', hidden:true, onclick:() => { quit(app); app.go.focus(); } });
   li.append(el('h2', { className:'name', textContent:app.name }), app.slot,
-    el('div', { className:'about' }, el('p', { textContent:app.about }), net(app),
+    el('div', { className:'about' }, app.text1 = el('p'), net(app),
       el('div', { className:'acts' }, app.go, app.quit,
-        app.tab ? '' : el('a', { className:'plain', href:app.url, target:'_blank', rel:'noopener', textContent:'New tab' }))));
+        app.tab ? '' : app.more)));
   li.addEventListener('focusin', () => { if (!current && focused !== app) reveal(app); });
   row.append(li);
   app.btn = el('button', { title:app.name, onclick:() => { app === current ? drawer(false) : go(app); } }, iconFor(app));
@@ -302,7 +362,7 @@ function add(app){
   app.place ??= 100 + apps.length;
   makeCard(app);
   apps.push(app);
-  check(app);
+  words(app); check(app);
 }
 function remove(app){
   if (app === current || app.frame) return;
@@ -336,8 +396,8 @@ async function savedState(app){
 }
 async function check(app){
   const state = app.state = await savedState(app), online = navigator.onLine;
-  const text = state === 'saved' ? 'Saved for offline' : state === 'no' ? 'Needs internet'
-    : !canLook ? 'Works offline' : online ? 'Works offline once opened' : 'Not saved yet, needs internet';
+  const text = t(state === 'saved' ? 'Saved for offline' : state === 'no' ? 'Needs internet'
+    : !canLook ? 'Works offline' : online ? 'Works offline once opened' : 'Not saved yet, needs internet');
   for (const n of app.nets) {
     if (n.textContent === text) continue;
     n.className = 'net ' + state;
@@ -370,14 +430,12 @@ function makeCard(app){
     store.set('switcher-favs', favs); fill();
     if (!app.card.isConnected) $('[data-tab=fav]').focus();
   } });
-  app.star.setAttribute('aria-label', app.name + ' as favorite');
   app.open = el('a', { className:'open', ...target(app) });
-  app.shut = el('button', { className:'plain', textContent:'Close', onclick:() => { quit(app); app.open.focus(); } });
-  app.shut.setAttribute('aria-label', 'Close ' + app.name);
+  app.shut = el('button', { className:'plain', onclick:() => { quit(app); app.open.focus(); } });
   app.card = el('li', { className:'card' }, el('div', { className:'pic' }, iconFor(app)), app.star,
-    el('h2', {}, el('b', { textContent:app.name }), ' ', ...(app.kind ? [el('span', { textContent:app.kind })] : [])),
-    el('p', { textContent:app.about }), net(app),
-    el('div', { className:'foot' }, el('a', { className:'plain', href:`https://github.com/${USER}/${app.repo}`, target:'_blank', rel:'noopener', textContent:'Source' }), app.shut, app.open));
+    el('h2', {}, el('b', { textContent:app.name }), ' ', app.type = el('span')),
+    app.text2 = el('p'), net(app),
+    el('div', { className:'foot' }, app.code = el('a', { className:'plain', href:`https://github.com/${USER}/${app.repo}`, target:'_blank', rel:'noopener' }), app.shut, app.open));
 }
 function fill(){
   const recent = store.get('switcher-recent') || [], when = a => recent.indexOf(a.repo);
@@ -387,7 +445,7 @@ function fill(){
   const focus = document.activeElement;
   $('#cards').replaceChildren(...shown.map(a => a.card));
   if (focus?.isConnected && focus !== document.activeElement) focus.focus({ preventScroll:true });
-  if (!shown.length) $('#cards').append(el('li', { className:'none', textContent: tab === 'fav' ? 'Tap the star on an app to keep it here.' : 'Apps you open show up here.' }));
+  if (!shown.length) $('#cards').append(el('li', { className:'none', textContent: t(tab === 'fav' ? 'Tap the star on an app to keep it here.' : 'Apps you open show up here.') }));
   $('#cards').style.gridTemplateColumns = shown.length ? '' : '1fr';
   $('[data-tab=all] small').textContent = apps.length;
   $('[data-tab=fav] small').textContent = apps.filter(a => favs.includes(a.repo)).length;
@@ -411,7 +469,7 @@ $('#again').onclick = async () => {
   $('#again').classList.add('busy'); $('#said').textContent = '';
   const ok = await discover(true), n = apps.length - before;
   $('#again').classList.remove('busy');
-  $('#said').textContent = !ok ? "GitHub can't be reached right now, so this is the saved list." : n > 0 ? `Added ${n} new ${n > 1 ? 'apps' : 'app'}.` : 'The list is up to date.';
+  $('#said').textContent = !ok ? t("GitHub can't be reached right now, so this is the saved list.") : n > 0 ? t('New apps added:') + ' ' + n : t('The list is up to date.');
   setTimeout(() => $('#said').textContent = '', 5000);
 };
 
@@ -502,8 +560,9 @@ function marks(){
   for (const a of apps) {
     a.btn.classList.toggle('cur', a === current);
     a.btn.toggleAttribute('aria-current', a === current);
-    a.go.textContent = a.frame ? 'Go back' : a.tab ? 'Open in new tab' : 'Open';
-    a.open.textContent = a.frame ? 'Go back' : 'Open app';
+    a.go.textContent = t(a.frame ? 'Go back' : a.tab ? 'Open in new tab' : 'Open');
+    a.go.setAttribute('aria-label', a.go.textContent + ': ' + a.name);
+    a.open.textContent = t(a.frame ? 'Go back' : 'Open app');
     a.open.setAttribute('aria-label', a.open.textContent + ': ' + a.name);
     a.shut.hidden = !a.frame;
     a.card.classList.toggle('on', !!a.frame);
@@ -686,7 +745,8 @@ const recent = store.get('switcher-recent') || [];
 const rank = a => { const i = recent.indexOf(a.repo); return i < 0 ? 99 : i; };
 APPS.filter(a => !HIDE.includes(a.repo)).sort((a, b) => rank(a) - rank(b)).forEach(add);
 $('#gh').href = 'https://github.com/' + USER;
-size(); look(view); marks(); fill(); route();
+$('#lang').onclick = () => { const l = lang === 'de' ? 'en' : 'de'; store.set('switcher-lang', l); speak(l); };
+size(); look(view); speak(lang); route();
 discover().then(route);
 if (canLook) { navigator.serviceWorker.register('sw.js').catch(() => {}); addEventListener('load', () => setTimeout(keep, 1500)); }
 </script>
