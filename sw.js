@@ -3,10 +3,10 @@
    Online it always loads the newest version, so nothing needs bumping here. */
 const CACHE = 'switcher';
 const ROOT = new URL('./', self.location).href;
-const OWN = /^(index\.html|font\.woff2|manifest\.webmanifest|icons\/.+|previews\/.+)?$/;
+const OWN = /^(index\.html|font\.woff2|play\.html|play\.woff2|manifest\.webmanifest|icons\/.+|previews\/.+)?$/;
 
 self.addEventListener('install', e => e.waitUntil(
-  caches.open(CACHE).then(c => c.addAll(['./', 'font.woff2', 'icons/icon.svg'].map(u => new Request(u, { cache:'reload' })))).then(() => self.skipWaiting())));
+  caches.open(CACHE).then(c => c.addAll(['./', 'font.woff2', 'play.html', 'play.woff2', 'icons/icon.svg'].map(u => new Request(u, { cache:'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
 self.addEventListener('fetch', e => {

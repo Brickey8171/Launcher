@@ -94,7 +94,7 @@ body.in-app #row{overflow:hidden}
 .view [aria-pressed=true]{background:var(--ink);color:var(--wall)}
 
 #lang{height:40px;min-width:36px;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
-@media (max-width:480px){header{gap:8px;padding-inline:14px}#gh,#edit span{display:none}#edit{min-width:34px;justify-content:center}header #install{padding:0 9px;font-size:14px}.view button{padding:0 9px!important}}
+@media (max-width:480px){header{gap:8px;padding-inline:14px}#gh,#edit span,#lang{display:none}#edit{min-width:34px;justify-content:center}header #install{padding:0 9px;font-size:14px}.view button{padding:0 9px!important}}
 @media (max-width:380px){h1{font-size:16px}#lang{min-width:28px}}
 
 /* Install */
@@ -131,6 +131,31 @@ dialog h2{margin:0;font-size:21px}
 #desk .off b{color:#b9bbcc}
 #desk .end2{display:flex;align-items:center;justify-content:space-between;padding:12px 20px 16px;border-top:1px solid #303448;margin-top:8px}
 #desk .end2 .act{padding:0}
+/* Settings */
+#cog{width:36px;height:40px;display:grid;place-items:center}#cog svg{width:20px;height:20px;fill:currentColor;fill-rule:evenodd}
+#set{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto}
+#set fieldset{border:0;padding:0;margin:18px 0 0}#set legend{padding:0;margin-bottom:9px;font-weight:600;color:#b9bbcc;font-size:15px}
+#set .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#set label{display:block;cursor:pointer;text-align:center;font-weight:600}
+#set input{position:absolute;opacity:0}
+#set label span{display:block;padding:9px 6px;border-radius:12px;background:#282b3d;border:2px solid transparent}
+#set label svg{display:block;width:100%;border-radius:8px;margin-bottom:8px}
+#set input:checked+span{border-color:#cdbdff;background:#2c2542}#set input:focus-visible+span{outline:3px solid #cdbdff;outline-offset:2px}
+#set .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+#set .more{padding:10px 0;color:#cdbdff;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px;margin-right:auto}
+#set :focus-visible{outline-color:#cdbdff}
+/* The bar and the dialogs dress up for the console look */
+@font-face{font-family:Rounded;src:url(play.woff2) format("woff2");font-weight:100 900}
+.play nav,.play dialog,.play #back,.play #hint{font-family:Rounded,Bricolage,system-ui,sans-serif;font-weight:800}
+.play nav{background:#fff!important;color:#2a2140}
+.play #back{background:#fff!important;color:#2a2140!important;box-shadow:0 4px 0 rgb(0 0 0/.25),0 0 0 1.5px rgb(0 0 0/.12)!important}
+.play dialog{background:#fff;color:#2a2140;border:0;border-radius:30px;box-shadow:0 9px 0 rgb(0 0 0/.25)}
+.play #desk>p,.play #desk h3,.play #set legend,.play #desk .off b{color:#6a6180}
+.play #desk .act,.play #set .more{color:#5b35c4}.play #desk .act svg{fill:#e9e2ff;stroke:#5b35c4}
+.play #desk .end2{border-color:#e6e1f0}.play #desk li.held{background:#eee8ff}.play #desk .grab{color:#8a80a3}
+.play .go2,.play #how button{background:#2a2140;color:#fff;border-radius:99px;padding:12px 26px;box-shadow:0 5px 0 #120c20}
+.play #set label span{background:#f1edf8}.play #set input:checked+span{background:#e9e2ff;border-color:#5b35c4}
+.play dialog :focus-visible,.play nav :focus-visible{outline-color:#5b35c4!important}
 #desk :focus-visible{outline-color:#cdbdff;outline-offset:-2px}
 
 /* List mode */
@@ -195,6 +220,17 @@ nav .end{width:104px;flex:none}
 #probe{position:fixed;visibility:hidden;pointer-events:none;padding:var(--safe-t) 0 var(--safe-b)}
 #grip,#scrim,#hint{display:none}
 .app-on main{margin-bottom:calc(var(--bar) + var(--safe-b))}
+/* The console look: play.html covers the launcher's own screens. */
+#home{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:3}
+.play header,.play #row,.play #grid,.play .about{visibility:hidden}.play #sky{display:none}
+.play .app.full .win{visibility:visible}
+.play:not(.app-on) nav{display:none}
+.in-app #home{visibility:hidden}
+/* With a mouse a tab at the left edge leads back from an app. */
+#back{display:none}
+body:not(.touch).in-app #back{display:flex;align-items:center;gap:9px;position:fixed;z-index:6;left:0;top:50%;height:64px;margin-top:-32px;width:26px;padding-left:6px;overflow:hidden;border-radius:0 12px 12px 0;background:#141824;color:#fff;font-size:15px;font-weight:700;white-space:nowrap;opacity:.85;box-shadow:0 0 0 1.5px rgb(255 255 255/.55);transition:width .2s cubic-bezier(.2,.8,.2,1),opacity .2s,padding .2s}
+body:not(.touch).in-app #back:is(:hover,:focus-visible,.tell){width:128px;padding-left:14px;opacity:1}
+#back svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 /* With a mouse: the bar slides out of the way and returns at the bottom edge. */
 #edge{display:none}
 body:not(.touch).in-app #edge{display:block;position:fixed;z-index:7;inset:auto 0 0;height:2px}
@@ -231,6 +267,7 @@ body:not(.touch).app-on.peek nav,body:not(.touch).app-on nav:has(:focus-visible)
   </div>
   <button id="edit" aria-label="Edit home screen"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m11.8 3.2 3 3L6 15l-3.7.7L3 12z"/></svg><span>Edit</span></button>
   <button id="lang"></button>
+  <button id="cog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 2h3.6l.6 2.7 1.9.8 2.4-1.5 2.5 2.5-1.5 2.4.8 1.9 2.7.6v3.6l-2.7.6-.8 1.9 1.5 2.4-2.5 2.5-2.4-1.5-1.9.8-.6 2.7h-3.6l-.6-2.7-1.9-.8-2.4 1.5-2.5-2.5 1.5-2.4-.8-1.9-2.7-.6v-3.6l2.7-.6.8-1.9-1.5-2.4 2.5-2.5 2.4 1.5 1.9-.8zM12 9.1a4 4 0 1 0 .01 0z"/></svg></button>
   <button id="install" hidden>Install</button>
   <a id="gh" href="https://github.com/Brickey8171">GitHub</a>
 </header>
@@ -251,6 +288,7 @@ body:not(.touch).app-on.peek nav,body:not(.touch).app-on nav:has(:focus-visible)
 </main>
 <div id="scrim"></div>
 <div id="edge"></div>
+<button id="back" aria-label="All apps"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9.5 2 4 7l5.5 5"/></svg><span>All apps</span></button>
 <button id="grip" aria-label="Show the app bar"></button>
 <p id="hint">Swipe from the left edge to switch apps</p>
 <div id="probe"></div>
@@ -266,6 +304,19 @@ body:not(.touch).app-on.peek nav,body:not(.touch).app-on nav:has(:focus-visible)
   <p>Drag to sort. Removed apps can be added back any time.</p>
   <div class="all"><ul id="kept"></ul><h3 id="goneh">Removed</h3><ul id="gone"></ul></div>
   <form method="dialog" class="end2"><button type="button" class="act" id="reset">Reset</button><button class="go2">Done</button></form>
+</dialog>
+
+<dialog id="set" aria-labelledby="sett">
+  <h2 id="sett">Settings</h2>
+  <fieldset><legend>Style</legend><div class="two">
+    <label><input type="radio" name="style" value="classic"><span><svg viewBox="0 0 160 96" aria-hidden="true"><path fill="#c7371f" d="M0 0h160v96H0z"/><rect x="-14" y="26" width="34" height="42" rx="4" fill="#70b1d4"/><rect x="140" y="26" width="34" height="42" rx="4" fill="#c9572e"/><rect x="32" y="16" width="96" height="58" rx="5" fill="#8f2415"/><rect x="62" y="27" width="36" height="36" rx="9" fill="#6ec1f5"/><rect x="32" y="80" width="24" height="8" rx="2" fill="#fff"/></svg><b>Classic</b></span></label>
+    <label><input type="radio" name="style" value="play"><span><svg viewBox="0 0 160 96" aria-hidden="true"><path fill="#8a4bf0" d="M0 0h160v96H0z"/><path fill="#6d36c9" d="M0 74q26-26 54 0 26-26 54 0 26-26 52-6v28H0z"/><rect x="16" y="26" width="30" height="30" rx="8" fill="#fff"/><rect x="19" y="29" width="24" height="24" rx="6" fill="#f5c84b"/><rect x="114" y="26" width="30" height="30" rx="8" fill="#fff"/><rect x="117" y="29" width="24" height="24" rx="6" fill="#5fd3bc"/><rect x="58" y="17" width="44" height="44" rx="11" fill="#fff"/><rect x="62" y="21" width="36" height="36" rx="9" fill="#ff8a57"/><rect x="62" y="5" width="36" height="9" rx="4.5" fill="#fff"/><rect x="34" y="71" width="92" height="17" rx="7" fill="#fff"/><rect x="100" y="75" width="21" height="9" rx="4.5" fill="#2a2140"/></svg><b>Console</b></span></label>
+  </div></fieldset>
+  <fieldset><legend>Language</legend><div class="two">
+    <label><input type="radio" name="lang" value="en"><span>English</span></label>
+    <label><input type="radio" name="lang" value="de"><span>Deutsch</span></label>
+  </div></fieldset>
+  <form method="dialog" class="row"><button type="button" class="more" id="set1">Edit home screen</button><button type="button" class="more" id="set2">Install</button><button class="go2">Done</button></form>
 </dialog>
 
 <dialog id="how" aria-labelledby="howt">
@@ -328,6 +379,7 @@ const DE = {
   'View':'Ansicht', 'Windows':'Fenster', 'List':'Liste', 'Install':'Installieren', 'App list':'App-Liste', 'App bar':'App-Leiste',
   'All apps':'Alle Apps', 'Favorites':'Favoriten', 'Recent':'Zuletzt', 'Sort by':'Sortieren nach', 'Featured':'Empfohlen', 'Last updated':'Zuletzt aktualisiert',
   'Edit':'Bearbeiten', 'Edit home screen':'Startseite bearbeiten', 'Drag to sort. Removed apps can be added back any time.':'Zum Sortieren ziehen. Entfernte Apps kannst du jederzeit wieder hinzufügen.',
+  'Settings':'Einstellungen', 'Style':'Stil', 'Classic':'Klassisch', 'Console':'Spielkonsole', 'Language':'Sprache',
   'Removed':'Entfernt', 'Show removed apps':'Entfernte zeigen', 'Remove':'Entfernen', 'Add':'Hinzufügen', 'Done':'Fertig', 'Reset':'Zurücksetzen', 'My order':'Meine Reihenfolge', 'Move with the arrow keys':'Mit den Pfeiltasten verschieben',
   'Look for new apps':'Nach neuen Apps suchen', 'Show the app bar':'App-Leiste zeigen',
   'Swipe from the left edge to switch apps':'Wisch vom linken Rand, um die App zu wechseln',
@@ -346,7 +398,7 @@ const DE = {
 let lang = store.get('switcher-lang') || (/^de/i.test(navigator.language) ? 'de' : 'en');
 const t = text => lang === 'de' && DE[text] || text;
 const fixed = [];                      // the page's own texts, each with its English original
-for (const n of document.querySelectorAll('header *, main *, nav, nav *, dialog *, #grip, #hint, #grid')) {
+for (const n of document.querySelectorAll('header *, main *, nav, nav *, dialog *, #back, #back *, #grip, #hint, #grid')) {
   for (const a of ['aria-label', 'title']) if (DE[n.getAttribute(a)]) { const en = n.getAttribute(a); fixed.push(() => n.setAttribute(a, t(en))); }
   for (const c of n.childNodes) if (c.nodeType === 3 && DE[c.data.trim()]) { const en = c.data; fixed.push(() => c.data = en.replace(en.trim(), t(en.trim()))); }
 }
@@ -359,6 +411,7 @@ function speak(l){
   $('#lang').setAttribute('aria-label', $('#lang').title);
   all.forEach(a => { words(a); check(a); });
   marks(); fill(); orderName();
+  document.querySelectorAll('#set [name=lang]').forEach(i => i.checked = i.value === l);
 }
 /* The texts of one app, in the window view and on its card. */
 function words(app){
@@ -481,7 +534,7 @@ async function keep(){
   if (!canLook || !navigator.onLine) return;
   try {
     const box = await caches.open('switcher'), here = new URL('./', location.href).href;
-    const want = [here, here + 'font.woff2', ...[...document.images].map(i => i.currentSrc || i.src)].filter(u => u.startsWith(BASE));
+    const want = [here, here + 'font.woff2', here + 'play.html', here + 'play.woff2', ...[...document.images].map(i => i.currentSrc || i.src)].filter(u => u.startsWith(BASE));
     for (const u of new Set(want)) if (!await box.match(u)) await box.add(u);
   } catch {}
 }
@@ -493,7 +546,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) retur
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.5 1.2 6.4L12 17.3l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
 let view = store.get('switcher-view') === 'list' ? 'list' : 'windows', tab = 'all';
 let favs = store.get('switcher-favs') || [];
-const listed = () => view === 'list';
+const listed = () => view === 'list' && !home;
 function makeCard(app){
   app.star = el('button', { className:'star', innerHTML:STAR, onclick:() => {
     favs = favs.includes(app.repo) ? favs.filter(f => f !== app.repo) : [...favs, app.repo];
@@ -562,7 +615,7 @@ function arrange(){
     if (row.moveBefore && a.li.isConnected) row.moveBefore(a.li, null);
   });
   if (!current) reveal(apps.includes(stay) ? stay : apps[Math.min(Math.max(was, 0), apps.length - 1)], true);
-  onScroll(); fill(); orderName();
+  onScroll(); fill(); orderName(); tellHome();
 }
 function orderName(){ $('#sort').options[0].textContent = t(store.get('switcher-order') ? 'My order' : 'Featured'); }
 function desk(){                       // fill the list in the dialog
@@ -631,7 +684,7 @@ function size(){
 }
 const step = () => apps.length > 1 ? apps[1].li.offsetLeft - apps[0].li.offsetLeft : 1;
 function onScroll(){
-  if (current || !apps.length) return;
+  if (current || home || !apps.length) return;
   const at = Math.max(0, Math.min(apps.length - 1, row.scrollLeft / step()));
   const i = Math.floor(at), t = at - i;
   const a = rgb(apps[i].color), b = rgb((apps[i+1] || apps[i]).color);
@@ -834,6 +887,7 @@ function marks(){
     a.shut.hidden = !a.frame;
     a.card.classList.toggle('on', !!a.frame);
   }
+  tellHome();
 }
 
 /* ---------- the bar with a mouse ---------- */
@@ -889,8 +943,58 @@ function hint(){                       // the first two times an app opens
   setTimeout(() => $('#hint').classList.remove('on'), 4000);
 }
 
+/* ---------- the console look ---------- */
+/* play.html is a second home screen. It only shows and picks apps; opening them,
+   the bar and everything else stays here. */
+let home = null;
+const inside = () => home?.contentWindow?.play;
+const tellHome = () => inside()?.refresh();
+const find = repo => all.find(a => a.repo === repo);
+const badge = a => { const n = document.createElement('i'); n.textContent = a.name[0].toUpperCase(); return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="${a.color}" d="M0 0h100v100H0z"/><text x="50" y="69" font-family="sans-serif" font-size="54" font-weight="800" text-anchor="middle" fill="#fff">${n.innerHTML}</text></svg>`)}`; };
+window.launcher = {
+  symbols:SYMBOLS,
+  apps:() => apps.map(a => ({ repo:a.repo, name:a.name, color:a.color, float:a.float || '', kind:a.kind || '', about:a.about, de:a.de, offline:a.state ? a.state !== 'no' : !!a.offline, tab:!!a.tab, url:a.url, running:!!a.frame,
+    img:a.preview ? new URL(`icons/big-${a.repo}.webp`, location.href).href : a.icon ? new URL(a.icon.replace(/^@/, a.url), location.href).href : badge(a) })),
+  lang:() => lang, now:() => current?.repo, busy:() => !!current || !!$('dialog[open]'),
+  safe:() => { const s = getComputedStyle($('#probe')); return [parseFloat(s.paddingTop), parseFloat(s.paddingBottom)]; },
+  open:repo => go(find(repo)), quit:repo => quit(find(repo)), used:repo => used(find(repo)),
+  paint:color => { if (!current) paint(rgb(color)); },
+  settings:() => settings()
+};
+function style(name){
+  const on = name === 'play';
+  if (on === !!home) return;
+  if (on) {
+    home = el('iframe', { id:'home', src:'play.html', title:t('All apps') });
+    $('#scrim').before(home);
+  } else { home.remove(); home = null; }
+  document.body.classList.toggle('play', on);
+  look(view);
+  if (!on) { skyFor = null; relayout(); fill(); }
+}
+function settings(){
+  document.querySelectorAll('#set [name=style]').forEach(i => i.checked = i.value === (home ? 'play' : 'classic'));
+  $('#set2').hidden = $('#install').hidden;
+  $('#set').showModal();
+}
+$('#cog').onclick = settings;
+$('#set').onchange = e => {
+  if (e.target.name === 'lang') { store.set('switcher-lang', e.target.value); speak(e.target.value); }
+  else { store.set('switcher-style', e.target.value); style(e.target.value); }
+};
+$('#set1').onclick = () => { $('#set').close(); $('#edit').onclick(); };
+$('#set2').onclick = () => { $('#set').close(); $('#install').onclick(); };
+$('#set').onclick = e => { if (e.target === $('#set')) $('#set').close(); };
+for (const d of document.querySelectorAll('dialog')) d.addEventListener('close', () => { if (home && !current && !$('dialog[open]')) home.contentWindow.focus(); });
+$('#back').onclick = () => go(null);
+
 /* ---------- opening and leaving ---------- */
 function zoom(app){                    // keyframes between the card and the full window
+  if (inside()) {                      // the console look opens and closes apps in a circle
+    const p = inside().spot(app.repo), o = app.win.getBoundingClientRect(), x = p.x - o.left, y = p.y - o.top;
+    const far = Math.hypot(Math.max(x, o.width - x), Math.max(y, o.height - y));
+    return [{ clipPath:`circle(0px at ${x}px ${y}px)` }, { clipPath:`circle(${far}px at ${x}px ${y}px)` }];
+  }
   const r = (listed() ? app.card : app.slot).getBoundingClientRect(), o = app.win.getBoundingClientRect(), s = r.width / o.width;
   return [{ transform:`translate(${r.left - o.left}px,${r.top - o.top}px) scale(${s})`, clipPath:`inset(0 0 ${Math.max(0, o.height - r.height / s)}px 0 round ${(listed() ? 18 : 12) / s}px)` },
           { transform:'none', clipPath:'inset(0 0 0px 0 round 0px)' }];
@@ -910,7 +1014,7 @@ function show(app){
   document.title = app.name;
   used(app);
   marks();
-  const done = () => { moving = null; if (current === app) { paint(rgb(app.color)); document.body.classList.add('in-app'); if (!before) hint(); try { app.frame.contentWindow.focus(); } catch {} } };
+  const done = () => { moving = null; if (current === app) { paint(rgb(app.color)); document.body.classList.add('in-app'); inside()?.close(); if (!before) { hint(); $('#back').classList.add('tell'); setTimeout(() => $('#back').classList.remove('tell'), 2600); } try { app.frame.contentWindow.focus(); } catch {} } };
   if (before) { before.li.classList.remove('full'); before.li.hidden = !apps.includes(before); before.page.inert = true; tell(before); reveal(app, true); done(); }
   else if (calm.matches || (listed() && !app.card.isConnected) || (!listed() && !apps.includes(app))) done();
   else { moving = app.win.animate(zoom(app), { duration:320, easing:'cubic-bezier(.2,.8,.2,1)' }); moving.onfinish = done; }
@@ -929,6 +1033,7 @@ function leave(){
   const done = () => { moving = null; app.li.classList.remove('full'); app.li.hidden = !apps.includes(app); };
   if (calm.matches || !(listed() ? app.card.isConnected : apps.includes(app))) done();
   else { moving = app.win.animate(zoom(app).reverse(), { duration:280, easing:'cubic-bezier(.3,0,.1,1)' }); moving.onfinish = done; }
+  if (home) { inside()?.back(); home.contentWindow.focus(); return; }
   (listed() ? app.open : apps.includes(app) ? app.go : focused.go).focus({ preventScroll:true });
 }
 /* The address decides what is open, so the browser's back button and links like /#Kiln work. */
@@ -944,6 +1049,7 @@ function keys(e){
 }
 addEventListener('keydown', e => {
   keys(e);
+  if (home && !current && !$('dialog[open]')) { home.contentWindow.focus(); return; }
   if (current || listed() || $('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey) return;
   const d = { ArrowRight:1, ArrowLeft:-1 }[e.key];
   if (d) {
@@ -982,7 +1088,7 @@ row.addEventListener('click', e => {   // clicking a neighbour brings it to the 
 });
 addEventListener('hashchange', route);
 touch.addEventListener('change', () => dispatchEvent(new Event('resize')));
-function relayout(){ const f = current || focused; skyFor = null; size(); if (f) reveal(f, true); onScroll(); }
+function relayout(){ const f = current || focused; skyFor = null; size(); if (f) reveal(f, true); onScroll(); inside()?.safe(); }
 addEventListener('resize', relayout);
 /* iPhones report the notch and home indicator only after the page has been laid
    out, and without a resize event. So measure again when the space itself changes. */
@@ -1133,7 +1239,7 @@ APPS.filter(a => !HIDE.includes(a.repo)).sort((a, b) => rank(a) - rank(b)).forEa
 Object.values(store.get('switcher-found') || {}).filter(a => !a.hide && !HIDE.includes(a.repo) && !APPS.some(b => b.repo === a.repo)).forEach(add);
 $('#gh').href = 'https://github.com/' + USER;
 $('#lang').onclick = () => { const l = lang === 'de' ? 'en' : 'de'; store.set('switcher-lang', l); speak(l); };
-size(); look(view); arrange(); speak(lang); route();
+size(); look(view); arrange(); speak(lang); style(store.get('switcher-style')); route();
 discover().then(async () => {        // a link to an app that isn't known yet looks for it straight away
   const want = decodeURIComponent(location.hash.slice(1)).toLowerCase();
   if (want && !all.some(a => a.repo.toLowerCase() === want)) await discover(true);

@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brickey's apps, play edition</title>
+<!-- The console look of the launcher. index.html shows this page inside itself and
+     hands it the apps through window.launcher; opened on its own it leads there. -->
+<script>if (parent === self) location.replace('./');</script>
+<style>
+@font-face{font-family:Rounded;src:url(play.woff2) format("woff2");font-weight:100 900}
+@property --wall{syntax:"<color>";inherits:true;initial-value:#c7371f}
+:root{--ink:#2a2140;--paper:#fff;--spring:cubic-bezier(.3,1.7,.5,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;height:100dvh;min-height:480px;overflow:hidden;color-scheme:light;color:var(--ink);background:var(--wall);transition:--wall .45s;font:800 17px/1.45 Rounded,"M PLUS Rounded 1c","Arial Rounded MT Bold",system-ui,sans-serif;display:flex;flex-direction:column;position:relative;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button,a{font:inherit;color:inherit;text-decoration:none;cursor:pointer}
+button{border:0;background:none;padding:0}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#paper,#hills{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#paper div{position:absolute;inset:-160px;opacity:0;transition:opacity .45s;background-size:160px 160px;animation:slide 16s linear infinite}
+#paper .on{opacity:.17}
+@keyframes slide{to{transform:translate(160px,160px)}}
+#hills{top:auto;height:52%}
+#hills svg{position:absolute;bottom:0;left:0;width:calc(100% + 1200px);height:100%;will-change:transform}
+</style>
+<div id="paper" aria-hidden="true"><div></div><div></div></div>
+<div id="hills" aria-hidden="true"></div>
+
+<style>
+header{position:relative;display:flex;align-items:center;gap:10px;padding:calc(16px + var(--st,0px)) 20px 0}
+h1{margin:0 auto 0 0;font-size:20px;line-height:1.1;background:var(--paper);border-radius:99px;padding:13px 22px;box-shadow:0 5px 0 rgb(0 0 0/.2);white-space:nowrap}
+.pill{height:48px;min-width:48px;padding:0 17px;border-radius:99px;background:var(--paper);box-shadow:0 5px 0 rgb(0 0 0/.2);display:grid;place-items:center;transition:transform .12s,box-shadow .12s}
+button.pill:active{transform:translateY(5px);box-shadow:0 0 0 rgb(0 0 0/.2)}
+#view,#cog{padding:0}#cog svg{width:26px;height:26px;fill:var(--ink);fill-rule:evenodd}
+#view{padding:0}#view svg{width:26px;height:26px;fill:var(--ink)}.list #view .rows,body:not(.list) #view .tiles{display:none}
+#sound{padding:0}#sound svg{width:24px;height:24px;fill:var(--ink);stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#sound[aria-pressed=false] .waves,#sound[aria-pressed=true] .mute{display:none}
+@media (max-width:560px){header{padding:calc(12px + var(--st,0px)) 12px 0;gap:7px}h1{font-size:16px;padding:14px 16px}#clock{display:none}.pill{height:46px;min-width:46px}}
+</style>
+<header>
+  <h1>Brickey's apps</h1>
+  <span class="pill" id="clock"></span>
+  <button class="pill" id="view"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="rows"><rect x="2" y="3" width="5" height="5" rx="1.6"/><rect x="9.5" y="3" width="12.5" height="5" rx="2"/><rect x="2" y="9.5" width="5" height="5" rx="1.6"/><rect x="9.5" y="9.5" width="12.5" height="5" rx="2"/><rect x="2" y="16" width="5" height="5" rx="1.6"/><rect x="9.5" y="16" width="12.5" height="5" rx="2"/></g><g class="tiles"><rect x="6" y="5" width="12" height="14" rx="3.5"/><rect x="0" y="8" width="4" height="8" rx="1.8"/><rect x="20" y="8" width="4" height="8" rx="1.8"/></g></svg></button>
+  <button class="pill" id="sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><g fill="none"><path class="waves" d="M15.5 9.5a4 4 0 0 1 0 5M18.3 7a8 8 0 0 1 0 10"/><path class="mute" d="m16 9.8 4.4 4.4M20.4 9.8 16 14.2"/></g></svg></button>
+  <button class="pill" id="cog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 2h3.6l.6 2.7 1.900.8 2.4-1.5 2.5 2.5-1.5 2.400.8 1.9 2.700.6v3.6l-2.700.6-.8 1.9 1.5 2.4-2.5 2.5-2.4-1.5-1.900.8-.6 2.700h-3.6l-.6-2.7-1.9-.8-2.4 1.5-2.5-2.5 1.5-2.4-.8-1.9L.8 15v-3.6l2.7-.6.8-1.9-1.5-2.4 2.5-2.5 2.4 1.5 1.9-.8zM12 9.100a4 4 0 1 0 .01 0z" transform="translate(0 -1.200)"/></svg></button>
+</header>
+
+<style>
+main{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;--t:max(120px,min(310px,62vw,calc(100dvh - var(--st,0px) - var(--sb,0px) - 440px)))}
+#row{list-style:none;margin:0;padding:22px calc(50vw - var(--t)/2) 26px;display:flex;gap:clamp(4px,1vw,14px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#row::-webkit-scrollbar{display:none}
+#row li{flex:none;scroll-snap-align:center}
+.tile{display:block;width:var(--t);height:var(--t);border-radius:24%;background:var(--paper);padding:3.5%;scale:.74;transition:scale .35s var(--spring),box-shadow .3s;box-shadow:0 10px 0 rgb(0 0 0/.2)}
+.tile img{display:block;width:100%;height:100%;border-radius:22%;pointer-events:none}
+.tile:focus-visible{outline-offset:6px}
+.here .tile{scale:1;box-shadow:0 12px 0 rgb(0 0 0/.22);animation:breathe 1.8s ease-in-out infinite alternate .4s}
+.here .tile:active{scale:.93}
+@keyframes breathe{to{transform:translateY(-7px) rotate(1deg)}}
+#bubble{align-self:center;position:relative;max-width:calc(100vw - 24px);background:var(--paper);border-radius:99px;padding:8px 28px 10px;font-size:clamp(24px,3.6vw,38px);line-height:1.15;text-align:center;box-shadow:0 5px 0 rgb(0 0 0/.2)}
+#bubble::after{content:"";position:absolute;left:50%;bottom:-13px;width:26px;height:26px;margin-left:-13px;background:var(--paper);border-radius:0 0 8px;rotate:45deg;z-index:-1;box-shadow:5px 5px 0 rgb(0 0 0/.2)}
+#bubble{z-index:1}
+.pop{animation:pop .38s var(--spring)}
+@keyframes pop{from{transform:scale(.7)}}
+.go{position:absolute;top:50%;z-index:2;width:56px;height:56px;margin-top:-8px;border-radius:50%;background:var(--paper);box-shadow:0 5px 0 rgb(0 0 0/.2);display:grid;place-items:center;transition:transform .12s}
+.go:active{transform:translateY(5px)}
+.go svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+#prev{left:20px}#next{right:20px}
+@media (max-width:700px){.go{display:none}}
+
+/* The list: chunky bars, the chosen one in the app's colour with a pointer beside it */
+#list{list-style:none;margin:auto;padding:14px 20px 14px 44px;width:100%;max-width:1000px;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px;overflow-y:auto;scrollbar-width:none;scroll-padding:16px}
+#list::-webkit-scrollbar{display:none}
+.list #list{display:grid}.list #row,.list #bubble,.list .go{display:none}
+.list main{padding-bottom:58px}
+#list button{position:relative;width:100%;height:78px;display:flex;align-items:center;gap:16px;padding:0 24px 0 9px;border-radius:26px;background:var(--paper);box-shadow:0 6px 0 rgb(0 0 0/.2);text-align:left;transition:scale .3s var(--spring),background-color .2s,color .2s}
+#list img{width:60px;height:60px;border-radius:19px;flex:none;pointer-events:none}
+#list b{flex:1;font-size:21px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list small{font-size:14px;opacity:.8}
+#list .here button{scale:1.045;background:var(--ink);color:#fff}
+#list .here img{outline:3px solid #fff}
+#list .here button::before{content:"";position:absolute;left:-31px;top:50%;width:22px;height:28px;margin-top:-14px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%);animation:point .5s ease-in-out infinite alternate}
+#list button:active{scale:.97}
+@keyframes point{to{transform:translateX(7px)}}
+@media (max-width:860px){#list small{display:none}}
+@media (max-width:760px){#list{--dot:42px;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px 22px 16px 42px;max-width:560px}#list button{height:68px;border-radius:23px;gap:13px}#list img{width:52px;height:52px;border-radius:16px}#list b{font-size:19px}.list #text{min-height:0}}
+@media (max-height:620px){#list button{height:58px}#list img{width:44px;height:44px;border-radius:14px}#list{gap:10px 44px;padding-block:10px}.list main{padding-bottom:42px}}
+@media (max-height:440px){.list main{padding-bottom:6px}}
+
+/* A green light on apps that are running */
+.on2::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#3fce78;border:5px solid var(--paper);right:-4px;bottom:-4px}
+#row li{position:relative}.tile{position:relative}#list .on2::after{right:auto;left:var(--dot,52px);bottom:4px;width:22px;height:22px;border-width:4px}
+</style>
+<main>
+  <div id="bubble" aria-hidden="true"></div>
+  <ul id="row"></ul>
+  <ul id="list"></ul>
+  <button class="go" id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+  <button class="go" id="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+</main>
+
+<style>
+footer{position:relative;padding:0 20px calc(18px + var(--sb,0px))}
+#hog{position:absolute;left:50%;bottom:100%;margin:0 0 -5px;width:84px;height:66px;translate:-50%;z-index:1}
+#hog svg{width:100%;height:100%;display:block;overflow:visible;transform-origin:50% 100%}
+#hog.left svg{scale:-1 1}
+#hog.hop{animation:hop .5s cubic-bezier(.3,0,.6,1)}
+@keyframes hop{0%{transform:scaleY(.8)}45%{transform:translateY(-46px) scaleY(1.08)}85%{transform:none}92%{transform:scaleY(.86)}}
+#hog .b,#hog.run .a{visibility:hidden}#hog.run .a{animation:step .2s steps(1) infinite}#hog.run .b{animation:step .2s steps(1) infinite -.1s}
+@keyframes step{0%{visibility:visible}50%{visibility:hidden}}
+#box{max-width:820px;margin:auto;background:var(--paper);border-radius:30px;box-shadow:0 7px 0 rgb(0 0 0/.22);padding:20px 28px 18px;display:grid;grid-template-columns:1fr auto;gap:12px 24px;align-items:center}
+#text{margin:0;font-size:clamp(17px,1.9vw,21px);line-height:1.4;min-height:2.8em}
+#text i{font-style:normal;opacity:0}
+#tags{display:flex;flex-wrap:wrap;gap:8px;font-size:14.5px;margin-top:8px}
+#tags span{background:color-mix(in srgb,var(--wall) 22%,#fff);border-radius:99px;padding:4px 14px}
+.key{display:flex;align-items:center;gap:12px;min-height:60px;padding:0 26px 0 10px;border-radius:99px;background:var(--ink);color:#fff;font-size:20px;box-shadow:0 6px 0 color-mix(in srgb,var(--ink),#000 55%);transition:transform .12s,box-shadow .12s;white-space:nowrap}
+.key:active{transform:translateY(6px);box-shadow:none}
+.key b{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#fff;color:var(--ink);font-weight:800}
+#dots{display:flex;justify-content:center;gap:9px;margin-top:20px;height:10px}
+#dots i{width:10px;height:10px;border-radius:9px;background:#fff;opacity:.5;transition:width .3s var(--spring),opacity .2s}
+#dots .on{width:30px;opacity:1}
+@media (max-width:620px){footer{padding:0 12px calc(14px + var(--sb,0px))}#box{grid-template-columns:1fr;padding:18px 20px;gap:14px;border-radius:26px}.key{justify-content:center}#text{min-height:4.2em}#dots{margin-top:17px}main{--t:max(110px,min(62vw,calc(100dvh - var(--st,0px) - var(--sb,0px) - 520px)))}}
+@media (max-height:620px){#dots{display:none}#text{min-height:1.4em}#hog{width:60px;height:47px}main{--t:max(96px,min(200px,calc(100dvh - var(--st,0px) - var(--sb,0px) - 370px)))}#row{padding-block:18px 20px}#box{padding-block:14px}}
+@media (max-height:440px){body{min-height:0}#hog{display:none}#bubble{font-size:20px;padding:4px 20px 6px}main{--t:120px}header{padding-top:calc(8px + var(--st,0px))}footer{padding-bottom:calc(8px + var(--sb,0px))}#tags{display:none}}
+</style>
+<footer>
+  <button id="hog"></button>
+  <div id="box">
+    <div><p id="text"></p><div id="tags"></div></div>
+    <button class="key" id="open"><b aria-hidden="true">A</b><span></span></button>
+  </div>
+  <div id="dots" aria-hidden="true"></div>
+</footer>
+
+<style>
+#start{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,30px);padding:20px;overflow:hidden;background:var(--c);color:#fff;text-align:center;visibility:hidden}
+#start.on{visibility:visible}
+#start [hidden]{display:none}
+#rays{position:absolute;width:260vmax;height:260vmax;left:50%;top:42%;margin:-130vmax;background:repeating-conic-gradient(rgb(255 255 255/.11) 0 11.25deg,transparent 0 22.5deg);animation:turn 60s linear infinite}
+@keyframes turn{to{rotate:1turn}}
+#start>*:not(#rays,.bit){position:relative}
+#cover{width:min(270px,34dvh,64vw);aspect-ratio:1;border-radius:24%;background:#fff;padding:9px;box-shadow:0 14px 0 rgb(0 0 0/.25);animation:bounce 1.1s cubic-bezier(.4,0,.6,1) infinite alternate}
+#cover img{width:100%;height:100%;display:block;border-radius:22%}
+@keyframes bounce{from{transform:translateY(8px) scale(1.03,.97)}to{transform:translateY(-14px)}}
+#start h2{margin:0;font-size:clamp(34px,7vw,72px);line-height:1.05;text-wrap:balance;text-shadow:0 5px 0 rgb(0 0 0/.28)}
+#start p{margin:0;font-size:17px}
+#start nav{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+#start .key{background:#fff;color:var(--ink);box-shadow:0 6px 0 rgb(0 0 0/.28)}#start .key:active{box-shadow:none}
+#start .key b{background:var(--ink);color:#fff}
+#start :focus-visible{outline-color:#fff}
+.bit{pointer-events:none;position:absolute;left:50%;top:40%;width:46px;height:46px;margin:-23px;fill:#fff;fill-rule:evenodd;animation:fly 1.1s cubic-bezier(.1,.7,.4,1) both}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+</style>
+<section id="start" role="dialog" aria-modal="true" aria-labelledby="big" inert>
+  <div id="rays"></div>
+  <div id="cover"><img alt=""></div>
+  <h2 id="big"></h2>
+  <p id="note"></p>
+  <nav><a class="key" id="play"><b aria-hidden="true">A</b><span></span></a><button class="key" id="back"><b aria-hidden="true">B</b><span></span></button><button class="key" id="shut"><b aria-hidden="true">×</b><span></span></button></nav>
+</section>
+
+<script>
+{
+const L = parent.launcher;             // see "the console look" in index.html
+let APPS = [];
+const WORDS = {
+  en:{ list:'Show as a list', tiles:'Show as tiles', open:'Pick', play:'Play', back:'Back', prev:'Previous app', next:'Next app', sound:'Sound', cog:'Settings', resume:'Continue', shut:'Close app', running:'Running', hog:'Make the hedgehog hop', note:'Opens in a new tab', offline:'Works offline', net:'Needs internet' },
+  de:{ list:'Als Liste zeigen', tiles:'Als Kacheln zeigen', open:'Auswählen', play:'Starten', back:'Zurück', prev:'Vorherige App', next:'Nächste App', sound:'Ton', cog:'Einstellungen', resume:'Fortsetzen', shut:'App schließen', running:'Läuft gerade', hog:'Igel hüpfen lassen', note:'Öffnet sich in einem neuen Tab', offline:'Funktioniert offline', net:'Braucht Internet', Game:'Spiel', Entertainment:'Unterhaltung', Utilities:'Werkzeuge', Productivity:'Produktivität', Lifestyle:'Lifestyle', Music:'Musik' } };
+const $ = s => document.querySelector(s), row = $('#row'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+const saved = { get(k){ try { return localStorage.getItem('play-' + k); } catch { return null; } }, set(k, v){ try { localStorage.setItem('play-' + k, v); } catch {} } };
+let lang = 'en', loud = saved.get('sound') !== 'off', at = -1, open = false;
+const t = k => WORDS[lang][k] || k;
+
+/* ---------- sounds, made up on the spot ---------- */
+let audio;
+function play(notes, wave = 'square', length = .07){
+  if (!loud) return;
+  try {
+    audio ??= new AudioContext(); audio.resume();
+    notes.forEach((n, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime + i * length;
+      o.type = wave; o.frequency.value = 440 * 2 ** (n / 12);
+      g.gain.setValueAtTime(wave === 'square' ? .011 : .032, at); g.gain.exponentialRampToValueAtTime(.0005, at + length * 1.9);
+      o.connect(g).connect(audio.destination); o.start(at); o.stop(at + length * 2);
+    });
+  } catch {}
+}
+
+/* ---------- pictures ---------- */
+const HOG = ['....d.d.d.......', '...dbdbdbd......', '..dbbbbbbbd.....', '.dbbdbbdbbbd....', '.dbbbbbbbbbff...', 'dbbdbbdbbbffff..', 'dbbbbbbbbbffkff.', 'dbbdbbdbbfffffnn', 'dbbbbbbbbfpffff.', '.dbbbbbbffffff..'];
+const LEGS = { a:['...ll....ll.....', '...lll...lll....'], b:['..ll.....ll.....', '.ll..ll....ll...'] };
+const INKS = { d:'#5b3626', b:'#96613b', f:'#ffe0b0', k:'#2a2140', n:'#2a2140', p:'#ff9c8a', l:'#d9975a' };
+const pixels = (lines, top) => lines.map((l, y) => [...l].map((c, x) => INKS[c] ? `<rect x="${x}" y="${y + top}" width="1.04" height="1.04" fill="${INKS[c]}"/>` : '').join('')).join('');
+$('#hog').innerHTML = `<svg viewBox="0 0 16 12.5" shape-rendering="crispEdges" aria-hidden="true">${pixels(HOG, 0)}<g class="a">${pixels(LEGS.a, 10)}</g><g class="b">${pixels(LEGS.b, 10)}</g></svg>`;
+const hill = (h, d, shade) => { let p = `M0 400V${400 - h}`; for (let x = 0; x < 6000; x += d) p += `q${d / 2} ${-h * .62} ${d} 0`; return `<svg viewBox="0 0 3000 400" preserveAspectRatio="xMinYMax slice"><path d="${p}V400z" fill="rgb(0 0 0/${shade})"/></svg>`; };
+$('#hills').innerHTML = hill(210, 560, .09) + hill(120, 380, .13);
+const floats = app => { const f = app.float.split(' ').filter(Boolean); return f.length ? [0, 1, 2, 3].map(i => f[i % f.length]) : ['star', 'cloud', 'bolt', 'heart']; };
+function paper(app){
+  const s = floats(app), one = (n, x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(1.9) translate(-12 -12)"><path d="${L.symbols[n]}"/></g>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" fill="white" fill-rule="evenodd">${one(s[0], 40, 40, -12)}${one(s[1], 120, 40, 10)}${one(s[2], 120, 120, -8)}${one(s[3], 40, 120, 12)}</svg>`;
+  const [was, now] = $('#paper div').classList.contains('on') ? $('#paper').children : [...$('#paper').children].reverse();
+  now.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  was.classList.remove('on'); now.classList.add('on');
+}
+
+/* ---------- choosing ---------- */
+let tiles = [], bars = [], listed = saved.get('view') === 'list';
+const chosen = () => (listed ? bars : tiles)[at].firstChild;
+const make = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const picture = app => make('img', { src:app.img, alt:'', draggable:false });
+function build(){
+  tiles = APPS.map((a, i) => { const b = make('button', { className:'tile' }, picture(a)); b.dataset.i = i; return make('li', {}, b); });
+  bars = APPS.map((a, i) => { const b = make('button', {}, picture(a), make('b'), make('small')); b.dataset.i = i; return make('li', {}, b); });
+  row.replaceChildren(...tiles); $('#list').replaceChildren(...bars); $('#dots').replaceChildren(...APPS.map(() => make('i')));
+}
+const again = (n, c) => { n.classList.remove(c); n.offsetWidth; n.classList.add(c); };
+let typing, said = null;
+function say(text){                    // the words appear one after another, as in a dialog box
+  const p = $('#text'); clearInterval(typing);
+  const on = document.createElement('span'), off = document.createElement('i');
+  p.replaceChildren(on, off); on.textContent = calm.matches ? text : ''; off.textContent = calm.matches ? '' : text;
+  let n = 0;
+  if (!calm.matches) typing = setInterval(() => { n += 2; on.textContent = text.slice(0, n); off.textContent = text.slice(n); if (n >= text.length) clearInterval(typing); }, 22);
+}
+function choose(i, quiet){
+  if (i === at) return;
+  const app = APPS[i];
+  if (at >= 0 && !quiet) play([i > at ? 7 : 3, i > at ? 12 : 8]);
+  at = i;
+  tiles.forEach((li, n) => { li.classList.toggle('here', n === i); bars[n].classList.toggle('here', n === i); $('#dots').children[n].classList.toggle('on', n === i); });
+  document.body.style.setProperty('--wall', app.color); L.paint(app.color);
+  paper(app); words();
+  again($('#bubble'), 'pop');
+}
+function words(){
+  const app = APPS[at];
+  document.documentElement.lang = lang;
+  $('#bubble').textContent = app.name;
+  const about = lang === 'de' && app.de || app.about;
+  if (about !== said) say(said = about);
+  tiles.forEach((li, i) => { li.firstChild.classList.toggle('on2', APPS[i].running); bars[i].firstChild.classList.toggle('on2', APPS[i].running); });
+  $('#tags').replaceChildren(...[app.running && t('running'), app.kind && t(app.kind), t(app.offline ? 'offline' : 'net')].filter(Boolean).map(x => Object.assign(document.createElement('span'), { textContent:x })));
+  tiles.forEach((li, i) => li.firstChild.setAttribute('aria-label', APPS[i].name));
+  bars.forEach((li, i) => { li.querySelector('b').textContent = APPS[i].name; li.querySelector('small').textContent = t(APPS[i].kind); });
+  $('#view').setAttribute('aria-label', t(listed ? 'tiles' : 'list')); $('#view').title = t(listed ? 'tiles' : 'list');
+  $('#open span').textContent = t('open'); $('#play span').textContent = t(app.running ? 'resume' : 'play'); $('#shut').hidden = !app.running; $('#shut span').textContent = t('shut'); $('#back span').textContent = t('back'); $('#note').textContent = app.tab ? t('note') : ''; $('#note').hidden = !app.tab;
+  for (const id of ['prev', 'next', 'sound', 'hog', 'cog']) $('#' + id).setAttribute('aria-label', t(id));
+  $('#sound').setAttribute('aria-pressed', loud);
+}
+const middle = i => tiles[i].offsetLeft + tiles[i].offsetWidth / 2 - row.clientWidth / 2;
+function trot(by){                     // in the list the hedgehog runs a few steps for each move
+  const h = $('#hog'); h.classList.remove('hop'); h.classList.add('run'); h.classList.toggle('left', by < 0);
+  clearTimeout(resting); resting = setTimeout(rest, 260);
+}
+function pick(i){
+  if (i === at) return;
+  trot(i - at); choose(i);
+  bars[i].scrollIntoView({ block:'nearest', behavior:calm.matches ? 'instant' : 'smooth' });
+  if ($('#list').contains(document.activeElement)) chosen().focus({ preventScroll:true });
+}
+function look(list){
+  listed = list; document.body.classList.toggle('list', list);
+  if (list) bars[at]?.scrollIntoView({ block:'nearest', behavior:'instant' });
+}
+function move(by){
+  if (listed) return pick((at + by + APPS.length) % APPS.length);
+  const from = heading ?? at, to = (from + by + APPS.length) % APPS.length;   // the last one leads back to the first
+  heading = to; row.scrollTo({ left:middle(to), behavior:calm.matches ? 'instant' : 'smooth' });
+}
+let heading = null, last = 0, resting;
+function rest(){ heading = null; const h = $('#hog'); if (h.classList.contains('run')) { h.classList.remove('run'); again(h, 'hop'); } }
+row.addEventListener('scroll', () => {
+  if (listed || tiles.length < 2) return;
+  const x = row.scrollLeft, gap = middle(1) - middle(0), d = x - last; last = x;
+  choose(Math.max(0, Math.min(APPS.length - 1, Math.round((x - middle(0)) / gap))));
+  const [far, near] = $('#hills').children;
+  far.style.transform = `translateX(${-(x * .1) % 1100}px)`; near.style.transform = `translateX(${-(x * .28) % 1100}px)`;
+  if (Math.abs(d) > .5) { $('#hog').classList.remove('hop'); $('#hog').classList.add('run'); $('#hog').classList.toggle('left', d < 0); }
+  clearTimeout(resting); resting = setTimeout(rest, 130);
+}, { passive:true });
+let turned = 0;
+row.addEventListener('wheel', e => {   // an upright mouse wheel moves one app a notch
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  if (performance.now() - turned > 140 && Math.abs(e.deltaY) > 8) { turned = performance.now(); move(Math.sign(e.deltaY)); }
+}, { passive:false });
+row.onclick = e => { const b = e.target.closest('.tile'); if (!b) return; const i = +b.dataset.i; i === at ? begin() : move(i - at); };
+$('#list').onclick = e => { const b = e.target.closest('button'); if (b) +b.dataset.i === at ? begin() : pick(+b.dataset.i); };
+$('#list').addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) pick(+e.target.dataset.i); });
+$('#view').onclick = () => { look(!listed); saved.set('view', listed ? 'list' : 'tiles'); words(); play(listed ? [4, 9] : [9, 4]); };
+$('#prev').onclick = () => move(-1); $('#next').onclick = () => move(1);
+$('#hog').onclick = () => { play([0, 5, 9, 14], 'triangle', .06); again($('#hog'), 'hop'); };
+
+/* ---------- the start screen ---------- */
+function circle(show){                 // a circle opens from the chosen app, or closes on it
+  const r = chosen().getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const f = [{ clipPath:`circle(0px at ${x}px ${y}px)` }, { clipPath:`circle(${far}px at ${x}px ${y}px)` }];
+  return $('#start').animate(show ? f : f.reverse(), { duration:calm.matches ? 0 : 480, easing:show ? 'cubic-bezier(.5,0,.3,1)' : 'cubic-bezier(.6,0,.5,1)', fill:'both' });
+}
+let from;
+function begin(){
+  if (open) return;
+  open = true; from = document.activeElement;
+  const app = APPS[at], s = $('#start');
+  s.style.setProperty('--c', `color-mix(in srgb,${app.color},#1b0f3a 48%)`); $('#cover img').src = app.img; $('#big').textContent = app.name;
+  const go = $('#play'); go.href = app.url; app.tab ? go.target = '_blank' : go.removeAttribute('target');
+  s.classList.add('on'); s.inert = false; for (const n of ['header', 'main', 'footer']) $(n).inert = true;
+  play([0, 4, 7, 12, 16, 19], 'square', .065);
+  s.querySelectorAll('.bit').forEach(b => b.remove());
+  if (!calm.matches) [...floats(app), ...floats(app), ...floats(app)].forEach((n, i, l) => {
+    const a = i / l.length * 6.283, d = 46 + i % 3 * 9;
+    s.insertAdjacentHTML('beforeend', `<svg class="bit" viewBox="0 0 24 24" aria-hidden="true" style="--x:${Math.cos(a) * d}vmin;--y:${Math.sin(a) * d}vmin;--r:${i % 2 ? 200 : -200}deg;animation-delay:.18s"><path d="${L.symbols[n]}"/></svg>`);
+  });
+  circle(true); $('#play').focus({ preventScroll:true });
+}
+function end(){
+  if (!open) return;
+  open = false; play([12, 7, 0], 'square', .06);
+  circle(false).finished.then(() => { if (!open) { $('#start').classList.remove('on'); } });
+  $('#start').inert = true; for (const n of ['header', 'main', 'footer']) $(n).inert = false;
+  (from?.isConnected && from !== document.body ? from : $('#open')).focus({ preventScroll:true });
+  again($('#hog'), 'hop');
+}
+$('#open').onclick = begin; $('#back').onclick = end;
+$('#play').onclick = e => { play([7, 12, 19, 24], 'triangle', .07); const app = APPS[at]; if (app.tab) L.used(app.repo); else { e.preventDefault(); L.open(app.repo); } };
+$('#shut').onclick = () => { L.quit(APPS[at].repo); end(); };
+
+/* ---------- keys, gamepad, language, sound, clock ---------- */
+addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || L.busy()) return;
+  if (e.key === 'Escape' || e.key === 'b' || e.key === 'Backspace') { if (open) { e.preventDefault(); end(); } return; }
+  if (e.key === 'a') { open ? $('#play').click() : begin(); return; }
+  if (open) { if (e.key === 'ArrowLeft') $('#play').focus(); if (e.key === 'ArrowRight') $('#back').focus(); return; }
+  if (e.key === 'x') { $('#view').click(); return; }
+  const line = listed && getComputedStyle($('#list')).gridTemplateColumns.split(' ').length;
+  const by = { ArrowRight:1, ArrowLeft:-1, ArrowDown:line, ArrowUp:-line }[e.key];
+  if (by) { e.preventDefault(); if (document.activeElement.classList.contains('tile')) document.activeElement.blur(); move(by); }
+  else if (e.key === 'Enter' && document.activeElement === document.body) begin();
+});
+row.addEventListener('focusin', e => { const i = +e.target.dataset.i; if (e.target.matches(':focus-visible') && i !== at) move(i - at); });
+let held = {}, pads = 0;
+function pad(){
+  const p = [...navigator.getGamepads()].find(Boolean);
+  if (!p) { pads = 0; return; }
+  if (L.busy()) { pads = requestAnimationFrame(pad); return; }
+  const now = { left:p.buttons[14]?.pressed || p.axes[0] < -.6, right:p.buttons[15]?.pressed || p.axes[0] > .6, a:p.buttons[0]?.pressed, b:p.buttons[1]?.pressed, x:p.buttons[2]?.pressed, up:p.buttons[12]?.pressed || p.axes[1] < -.6, down:p.buttons[13]?.pressed || p.axes[1] > .6 };
+  const hit = k => now[k] && !held[k];
+  if (!open) { if (hit('left')) move(-1); if (hit('right')) move(1); if (hit('a')) begin(); if (hit('x')) $('#view').click();
+    if (listed) { const line = getComputedStyle($('#list')).gridTemplateColumns.split(' ').length; if (hit('up')) move(-line); if (hit('down')) move(line); } }
+  else if (hit('a')) $('#play').click(); else if (hit('b')) end();
+  held = now; pads = requestAnimationFrame(pad);
+}
+addEventListener('gamepadconnected', () => { if (!pads) pads = requestAnimationFrame(pad); });
+$('#cog').onclick = () => { play([5, 9]); L.settings(); };
+$('#sound').onclick = () => { loud = !loud; saved.set('sound', loud ? 'on' : 'off'); $('#sound').setAttribute('aria-pressed', loud); play([0, 7, 12]); };
+const tick = () => $('#clock').textContent = new Date().toLocaleTimeString(lang === 'de' ? 'de' : [], { hour:'numeric', minute:'2-digit' });
+setInterval(tick, 5000);
+const settle = new ResizeObserver(() => { if (!listed && tiles.length) place(); });
+
+/* ---------- working with the launcher ---------- */
+let queued = 0, shape = '';
+function refresh(){                    // the apps, their order, what is running or the language may have changed
+  queued = 0;
+  const keep = L.now() || APPS[at]?.repo, before = JSON.stringify(APPS);
+  APPS = L.apps(); lang = L.lang();
+  if (!APPS.length) return;
+  const now = APPS.map(a => a.repo + a.name + a.img + a.color + a.float).join();
+  if (now !== shape) {
+    shape = now; build(); at = -1; said = null;
+    choose(Math.max(0, APPS.findIndex(a => a.repo === keep)), true); place();
+  } else { const i = APPS.findIndex(a => a.repo === keep); if (i !== at) { choose(i, true); place(); } else if (before !== JSON.stringify(APPS) || document.documentElement.lang !== lang) words(); }
+  tick();
+}
+const place = () => { if (listed) bars[at]?.scrollIntoView({ block:'nearest', behavior:'instant' }); else if (tiles.length) row.scrollTo({ left:middle(at), behavior:'instant' }); };
+window.play = {
+  refresh(){ queued ||= requestAnimationFrame(refresh); },
+  spot(repo){                          // where an app grows from and shrinks back to
+    const i = APPS.findIndex(a => a.repo === repo);
+    if (i >= 0 && i !== at) { choose(i, true); place(); }
+    const r = (open ? $('#cover') : chosen()).getBoundingClientRect();
+    return { x:r.x + r.width / 2, y:r.y + r.height / 2 };
+  },
+  close(){                             // the app covers everything now, so put the start screen away unseen
+    if (!open) return;
+    open = false; $('#start').getAnimations().forEach(a => a.cancel()); $('#start').classList.remove('on'); $('#start').inert = true;
+    for (const n of ['header', 'main', 'footer']) $(n).inert = false;
+  },
+  back(){ play([12, 7, 0], 'square', .06); again($('#hog'), 'hop'); }
+};
+const safe = () => { const [a, b] = L.safe(); document.body.style.setProperty('--st', a + 'px'); document.body.style.setProperty('--sb', b + 'px'); };
+window.play.safe = safe;
+safe(); look(listed); refresh(); settle.observe(row);
+}
+</script>
+</body>
+</html>
