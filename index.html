@@ -112,7 +112,8 @@ dialog h2{margin:0;font-size:21px}
 #desk[open]{display:flex;flex-direction:column}
 #desk h2{padding:20px 20px 0}
 #desk>p{margin:4px 20px 12px;color:#b9bbcc;font-size:15px}
-#desk .all{overflow-y:auto;padding:0 12px;flex:1;min-height:0}
+#desk .all{overflow-y:auto;padding:0 12px;flex:0 1 auto;min-height:0}  /* flex:1 collapses to nothing in Safari */
+#desk h2,#desk>p,#desk .end2{flex:none}
 #desk ul{list-style:none;margin:0;padding:0}
 #desk li{display:flex;align-items:center;gap:12px;padding:6px 8px;border-radius:12px;user-select:none;-webkit-user-select:none}
 #desk .grab{flex:none;width:36px;height:44px;margin-left:-4px;display:grid;place-items:center;color:#8e91a6;cursor:grab;touch-action:none}
@@ -595,9 +596,10 @@ $('#kept').addEventListener('pointermove', e => {
   if (e.clientY < b.top + 28) box.scrollTop -= 9; else if (e.clientY > b.bottom - 28) box.scrollTop += 9;
   const middle = li => { const r = li.getBoundingClientRect(); return r.top + r.height / 2; };
   const up = held.previousElementSibling, down = held.nextElementSibling;
-  if (up && e.clientY < middle(up)) up.before(held); else if (down && e.clientY > middle(down)) down.after(held); else return;
+  if (up && e.clientY < middle(up)) held.after(up); else if (down && e.clientY > middle(down)) held.before(down); else return;   // move the neighbour: the line under the finger must stay in place for iPhones
   held.moved = true;
 });
+$('#kept').addEventListener('touchmove', e => { if (held) e.preventDefault(); }, { passive:false });
 for (const end of ['pointerup', 'pointercancel']) $('#kept').addEventListener(end, () => { if (!held) return; held.classList.remove('held'); if (held.moved) keepOrder(); held = null; });
 $('#edit').onclick = () => { desk(); $('#desk').showModal(); };
 $('#reset').onclick = () => { store.set('switcher-order', null); store.set('switcher-removed', []); arrange(); desk(); $('.go2').focus(); };
