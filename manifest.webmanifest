@@ -1,4 +1,6 @@
 {
+  "id": "/Launcher/",
+  "lang": "en",
   "name": "Brickey's apps",
   "short_name": "Apps",
   "description": "All of Brickey8171's web apps in one switcher.",
@@ -8,8 +10,90 @@
   "background_color": "#1b2130",
   "theme_color": "#1b2130",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "orientation": "any",
+  "categories": [
+    "utilities",
+    "productivity"
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/wide.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Flip through your apps"
+    },
+    {
+      "src": "screenshots/tall.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "All apps in a list"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Emberwing",
+      "url": "./#Emberwing",
+      "icons": [
+        {
+          "src": "icons/short-Emberwing.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Convertly",
+      "url": "./#Convertly",
+      "icons": [
+        {
+          "src": "icons/short-Convertly.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Kiln",
+      "url": "./#Kiln",
+      "icons": [
+        {
+          "src": "icons/short-Kiln.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Kochbudget",
+      "url": "./#Kochen",
+      "icons": [
+        {
+          "src": "icons/short-Kochen.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

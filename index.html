@@ -75,6 +75,16 @@ body.in-app #row{overflow:hidden}
 .view svg{width:17px;height:17px;display:block}
 .view [aria-pressed=true]{background:var(--ink);color:var(--wall)}
 
+/* Install */
+#install{height:40px;padding:0 16px;border-radius:9px;background:var(--ink);color:var(--wall);font-size:15px;font-weight:700}
+#install[hidden]{display:none}
+@media (max-width:480px){#install:not([hidden])+#gh{display:none}}
+dialog{border:1px solid #303448;border-radius:16px;background:#1b1d2a;color:#eeeef5;padding:22px;width:min(380px,calc(100vw - 32px))}
+dialog::backdrop{background:rgb(0 0 0/.6)}
+dialog h2{margin:0;font-size:21px}
+dialog ol{padding-left:22px;margin:14px 0 18px}dialog li{margin-bottom:8px}
+dialog button{background:#cdbdff;color:#1b1d2a;font-weight:700;border-radius:9px;padding:10px 20px}
+
 /* List mode */
 main{flex:1;min-height:0;position:relative;display:flex}
 #grid{display:none;position:absolute;inset:0;overflow-y:auto;color:#eeeef5;padding:18px 20px 28px}
@@ -141,6 +151,7 @@ nav .end{width:104px;flex:none}
     <button data-view="windows" aria-label="Windows"><svg viewBox="0 0 17 17" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2" width="10" height="13" rx="2"/><rect y="4" width="2" height="9" rx="1"/><rect x="15" y="4" width="2" height="9" rx="1"/></svg><span>Windows</span></button>
     <button data-view="list" aria-label="List"><svg viewBox="0 0 17 17" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="6.7" height="6.7" rx="1.6"/><rect x="9.3" y="1" width="6.7" height="6.7" rx="1.6"/><rect x="1" y="9.3" width="6.7" height="6.7" rx="1.6"/><rect x="9.3" y="9.3" width="6.7" height="6.7" rx="1.6"/></svg><span>List</span></button>
   </div>
+  <button id="install" hidden>Install</button>
   <a id="gh" href="https://github.com/Brickey8171">GitHub</a>
 </header>
 <main>
@@ -162,6 +173,12 @@ nav .end{width:104px;flex:none}
   <div id="list"></div>
   <div class="end"></div>
 </nav>
+
+<dialog id="how" aria-labelledby="howt">
+  <h2 id="howt">Install on iPhone or iPad</h2>
+  <ol><li>Tap Share. In newer versions of Safari it is inside the ••• menu.</li><li>Choose “Add to Home Screen”, then “Add”.</li></ol>
+  <form method="dialog"><button>Got it</button></form>
+</dialog>
 
 <script>
 /* ------------------------------------------------------------------
@@ -203,6 +220,7 @@ const inkFor = c => 1.05/(lum(c)+.05) >= (lum(c)+.05)/(lum(DARK)+.05) ? '#ffffff
 function paint(c){
   root.style.setProperty('--wall', `rgb(${c.map(Math.round)})`);
   root.style.setProperty('--ink', inkFor(c));
+  $('meta[name=theme-color]').content = `rgb(${c.map(Math.round)})`;   // colours the installed app's title bar
 }
 function hex(v){                       // any CSS colour to #rrggbb, or null
   const x = document.createElement('canvas').getContext('2d');
@@ -527,6 +545,19 @@ row.addEventListener('click', e => {   // clicking a neighbour brings it to the 
 });
 addEventListener('hashchange', route);
 addEventListener('resize', () => { const f = current || focused; size(); if (f) reveal(f, true); });
+
+/* ---------- installing ---------- */
+const installed = matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
+const apple = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let ask = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('#install').hidden = false; });
+addEventListener('appinstalled', () => { ask = null; $('#install').hidden = true; });
+if (apple && !installed && canLook) $('#install').hidden = false;   // Apple has no install prompt, so show the steps
+$('#install').onclick = async () => {
+  if (!ask) return $('#how').showModal();
+  ask.prompt(); await ask.userChoice;
+  ask = null; $('#install').hidden = true;
+};
 
 /* ---------- finding new apps on GitHub ---------- */
 const PALETTE = ['#7a4fb5', '#1f8a86', '#d9477a', '#8fbf3f', '#5b6b80'];

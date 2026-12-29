@@ -8,6 +8,7 @@ An app switcher for everything on [Brickey8171's GitHub Pages](https://brickey81
 - **Alt + ↑**, the browser's back button or "All apps" returns to the overview.
 - **Windows or List:** the switch at the top changes between big app windows and a card list with favorites, recent apps and sorting. Your choice is remembered.
 - **Offline:** each app shows whether it works offline and whether this browser has saved it already. Opening an app once saves it. The switcher itself also opens offline after the first visit (`sw.js`).
+- **Install it:** the Install button at the top adds the launcher as an app (Chrome, Edge and other Chromium browsers). On iPhone and iPad it shows the steps for Safari.
 - **Direct links:** `https://brickey8171.github.io/Launcher/#Kiln` opens Kiln straight away.
 - **New apps appear by themselves:** any public repo with GitHub Pages switched on is added within an hour, using the page's own title, description, colour and icon.
 
