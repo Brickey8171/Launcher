@@ -269,11 +269,29 @@ function look(list){
 }
 function move(by){
   if (listed) return pick((at + by + APPS.length) % APPS.length);
-  const from = heading ?? at, to = (from + by + APPS.length) % APPS.length;   // the last one leads back to the first
-  heading = to; row.scrollTo({ left:middle(to), behavior:calm.matches ? 'instant' : 'smooth' });
+  glide(((heading ?? at) + by + APPS.length) % APPS.length);   // the last one leads back to the first
 }
+/* Glides to an app. More steps on the way just move the goal further, so quick
+   scrolling adds up instead of falling back to the app it came from. */
+function glide(to){
+  heading = to;
+  if (calm.matches) { row.scrollTo({ left:middle(to), behavior:'instant' }); return halt(); }
+  if (gliding) return;
+  row.style.scrollSnapType = 'none';
+  let x = row.scrollLeft, before = performance.now();
+  gliding = requestAnimationFrame(function frame(now){
+    const end = middle(heading);
+    x += (end - x) * (1 - Math.exp(-Math.min(50, Math.max(0, now - before)) / 95)); before = now;
+    if (Math.abs(end - x) < .6) { row.scrollLeft = end; return halt(); }
+    row.scrollLeft = x;
+    gliding = requestAnimationFrame(frame);
+  });
+}
+let gliding = 0;
+function halt(){ cancelAnimationFrame(gliding); gliding = 0; heading = null; row.style.scrollSnapType = ''; }
+for (const type of ['touchstart', 'pointerdown']) row.addEventListener(type, () => { if (gliding) halt(); }, { passive:true });
 let heading = null, last = 0, resting;
-function rest(){ heading = null; const h = $('#hog'); if (h.classList.contains('run')) { h.classList.remove('run'); again(h, 'hop'); } }
+function rest(){ const h = $('#hog'); if (h.classList.contains('run')) { h.classList.remove('run'); again(h, 'hop'); } }
 row.addEventListener('scroll', () => {
   if (listed || tiles.length < 2) return;
   const x = row.scrollLeft, gap = middle(1) - middle(0), d = x - last; last = x;
@@ -283,11 +301,21 @@ row.addEventListener('scroll', () => {
   if (Math.abs(d) > .5) { $('#hog').classList.remove('hop'); $('#hog').classList.add('run'); $('#hog').classList.toggle('left', d < 0); }
   clearTimeout(resting); resting = setTimeout(rest, 130);
 }, { passive:true });
-let turned = 0;
-row.addEventListener('wheel', e => {   // an upright mouse wheel moves one app a notch
-  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+let turned = 0, turnedAt = 0;
+row.addEventListener('wheel', e => {   // every notch of a mouse wheel is one app; a trackpad needs a real swipe
+  if (e.ctrlKey) return;
   e.preventDefault();
-  if (performance.now() - turned > 140 && Math.abs(e.deltaY) > 8) { turned = performance.now(); move(Math.sign(e.deltaY)); }
+  const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, now = performance.now();
+  if (!d) return;
+  const raw = Math.abs(e.wheelDeltaY || e.wheelDeltaX || 0), size = Math.abs(d);
+  // mouse wheels report whole notches of 120; trackpads small amounts, or exactly three times the distance
+  if (e.deltaMode === 1 || (size >= 50 && raw > 0 && raw % 120 === 0 && raw !== size * 3)) return move(Math.sign(d));
+  if (now - turnedAt > 160 || Math.sign(d) !== Math.sign(turned)) turned = 0;
+  turnedAt = now;
+  const before = turned; turned += d;
+  const steps = v => Math.abs(v) < 30 ? 0 : 1 + Math.floor((Math.abs(v) - 30) / 400);
+  const more = steps(turned) - steps(before);
+  if (more > 0) move(more * Math.sign(d));
 }, { passive:false });
 row.onclick = e => { const b = e.target.closest('.tile'); if (!b) return; const i = +b.dataset.i; i === at ? begin() : move(i - at); };
 $('#list').onclick = e => { const b = e.target.closest('button'); if (b) +b.dataset.i === at ? begin() : pick(+b.dataset.i); };
@@ -376,7 +404,7 @@ function refresh(){                    // the apps, their order, what is running
   } else { const i = APPS.findIndex(a => a.repo === keep); if (i !== at) { choose(i, true); place(); } else if (before !== JSON.stringify(APPS) || document.documentElement.lang !== lang) words(); }
   tick();
 }
-const place = () => { if (listed) bars[at]?.scrollIntoView({ block:'nearest', behavior:'instant' }); else if (tiles.length) row.scrollTo({ left:middle(at), behavior:'instant' }); };
+const place = () => { halt(); if (listed) bars[at]?.scrollIntoView({ block:'nearest', behavior:'instant' }); else if (tiles.length) row.scrollTo({ left:middle(at), behavior:'instant' }); };
 window.play = {
   refresh(){ queued ||= requestAnimationFrame(refresh); },
   spot(repo){                          // where an app grows from and shrinks back to
