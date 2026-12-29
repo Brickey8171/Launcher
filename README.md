@@ -12,6 +12,10 @@ An app switcher for everything on [Brickey8171's GitHub Pages](https://brickey81
 - **Direct links:** `https://brickey8171.github.io/Launcher/#Kiln` opens Kiln straight away.
 - **New apps appear by themselves:** any public repo with GitHub Pages switched on is added within an hour, using the page's own title, description, colour and icon.
 
+## Apps with a login
+
+Some logins, like Spotify's, refuse to run inside another page. Give such an app `tab:true` in the `APPS` list and the launcher opens it in its own tab.
+
 ## Publish
 
 In Settings, Pages, choose "Deploy from a branch", `main`, `/ (root)`. Every push to `main` updates the site.

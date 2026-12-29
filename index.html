@@ -148,8 +148,8 @@ nav .end{width:104px;flex:none}
 .touch.app-on.drawer nav{transform:none;box-shadow:4px 0 24px rgb(0 0 0/.35)}
 .touch.app-on #all{margin:0;flex-direction:column;gap:5px;height:auto;padding:8px 4px;font-size:13px}
 .touch.app-on #all span{display:inline}
-.touch.app-on #list{flex-direction:column;margin:0;gap:0}
-.touch.app-on #list button{width:64px;height:46px}
+.touch.app-on #list{flex:0 1 auto;min-height:0;flex-direction:column;margin:0;gap:0}
+.touch.app-on #list button{width:64px;min-width:64px;flex:0 1 46px;min-height:36px;height:46px}
 .touch.app-on #list button::after{left:1px;bottom:auto;top:50%;translate:0 -50%;width:4px;height:0;transition:height .2s}
 .touch.app-on #list .on::after{height:6px}
 .touch.app-on #list .cur::after{height:26px}
@@ -159,7 +159,7 @@ nav .end{width:104px;flex:none}
 .touch.in-app #grip{display:block;position:fixed;z-index:7;left:0;top:70%;width:20px;height:76px;touch-action:none}
 #grip::before{content:"";position:absolute;left:3px;top:12px;width:5px;height:52px;border-radius:3px;background:#fff;opacity:.75;box-shadow:0 0 0 1px rgb(0 0 0/.35)}
 .touch.in-app #hint.on{display:block;position:fixed;z-index:7;left:calc(26px + env(safe-area-inset-left,0px));top:70%;margin:18px 0 0;max-width:min(270px,70vw);padding:9px 14px;border-radius:9px;background:#141824;color:#fff;font-size:15px;pointer-events:none}
-@media (max-width:700px){.view button{padding:0 11px}.view span{display:none}.about{height:166px}#all span,nav .end{display:none}#list button{width:42px}nav{padding-inline:8px}}
+@media (max-width:700px){.view button{padding:0 11px}.view span{display:none}.about{height:166px}#all span,nav .end{display:none}#list{flex:1;min-width:0;justify-content:safe center}#list button{flex:0 1 42px;min-width:34px}nav{padding-inline:8px}}
 @media (max-height:520px){.name{height:36px;margin-bottom:8px;font-size:24px}.about{height:58px}.about .net,.about p{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -212,6 +212,7 @@ nav .end{width:104px;flex:none}
    or preview (previews/<repo>-wide.webp and previews/<repo>-tall.webp).
    color is the page background, tile the colour behind the big icon (icons/big-<repo>.webp).
    offline: the app has a service worker, so it can be saved for offline.
+   tab: opens in a tab of its own, for apps with a login that refuses to run inside another page.
    ------------------------------------------------------------------ */
 const APPS = [
   { repo:'TT-Wrapped',  name:'Wrapped',             color:'#9ad0f7', tile:'#70b1d4', icon:'@icons/apple-touch-icon.png', kind:'Entertainment', updated:'2026-12-29', offline:true, about:'Turns your TikTok or Instagram data export into a year in review, card by card.' },
@@ -220,7 +221,8 @@ const APPS = [
   { repo:'Lebenslauf',  name:'Lebenslauf-Ersteller',color:'#d3dfea', tile:'#142f48', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-27', offline:true, about:'Makes a CV and a matching cover letter, then saves them as PDF.' },
   { repo:'Kochen',      name:'Kochbudget',          color:'#f5c84b', tile:'#693c27', icon:'@icons/apple-touch-icon.png', kind:'Lifestyle', updated:'2026-11-24', offline:true, about:'Plans a week of dinners and the shopping list, with Austrian supermarket prices.' },
   { repo:'Kiln',        name:'Kiln',                color:'#2b579a', tile:'#193e74', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-23', offline:true, about:'A word processor that opens and saves Word files and works offline.' },
-  { repo:'B-sel-Music', name:"Brösel's Gramophone", color:'#3b7035', tile:'#4e7f3c', icon:'icons/gramophone.svg',        kind:'Music', updated:'2026-11-01', offline:true, about:'A pixel hedgehog plays an endless tune, even while you use other apps.' }
+  { repo:'B-sel-Music', name:"Brösel's Gramophone", color:'#3b7035', tile:'#4e7f3c', icon:'icons/gramophone.svg',        kind:'Music', updated:'2026-11-01', offline:true, about:'A pixel hedgehog plays an endless tune, even while you use other apps.' },
+  { repo:'MusicMover',  name:'MusicMover',          color:'#8a4bf0', tile:'#21143f', icon:'icons/musicmover.svg', kind:'Music', updated:'2026-12-29', tab:true, about:'Copies your liked songs and playlists from one Spotify account to another.' }
 ].map((a, i) => ({ ...a, preview:true, place:i }));
 
 const HIDE = [];                       // repo names to leave out, e.g. ['Kiln']
@@ -261,6 +263,13 @@ function iconFor(app, big){
   img.onerror = () => img.replaceWith(letter());
   return img;
 }
+/* Where an app's links lead: into a window here, or to a tab of its own. */
+const target = app => app.tab ? { href:app.url, target:'_blank', rel:'noopener', onclick:() => used(app) } : { href:'#' + app.repo };
+function used(app){
+  store.set('switcher-recent', [app.repo, ...(store.get('switcher-recent') || []).filter(r => r !== app.repo)]);
+  if (app.tab) setTimeout(fill);
+}
+function openTab(app){ used(app); drawer(false); window.open(app.url, '_blank', 'noopener'); }
 function add(app){
   app.url = BASE + app.repo + '/';
   const li = app.li = el('li', { className:'app' });
@@ -268,13 +277,13 @@ function add(app){
   if (app.tile) li.style.setProperty('--tile', app.tile);
   const page = app.page = el('div', { className:'page' });
   page.inert = true;
-  if (app.preview) {
+  if (app.preview && !app.tab) {
     const pic = el('picture', {}, el('source', { media:'(max-aspect-ratio:1/1)', srcset:`previews/${app.repo}-tall.webp` }),
                                   el('img', { alt:'', src:`previews/${app.repo}-wide.webp` }));
     page.append(pic);
   }
   page.append(el('div', { className:'blank' }, iconFor(app, app.preview && `icons/big-${app.repo}.webp`)));   // covers the preview until the app opens
-  const link = (cls, text) => { const a = el('a', { className:cls, href:'#' + app.repo, textContent:text }); return a; };
+  const link = (cls, text) => el('a', { className:cls, textContent:text, ...target(app) });
   const hit = link('hit', ''); hit.tabIndex = -1; hit.setAttribute('aria-hidden', 'true');
   app.win = el('div', { className:'win' }, page, hit);
   app.slot = el('div', { className:'slot' }, app.win);
@@ -285,10 +294,10 @@ function add(app){
   li.append(el('h2', { className:'name', textContent:app.name }), app.slot,
     el('div', { className:'about' }, el('p', { textContent:app.about }), net(app),
       el('div', { className:'acts' }, app.go, app.quit,
-        el('a', { className:'plain', href:app.url, target:'_blank', rel:'noopener', textContent:'New tab' }))));
+        app.tab ? '' : el('a', { className:'plain', href:app.url, target:'_blank', rel:'noopener', textContent:'New tab' }))));
   li.addEventListener('focusin', () => { if (!current && focused !== app) reveal(app); });
   row.append(li);
-  app.btn = el('button', { title:app.name, onclick:() => { app === current ? drawer(false) : go(app); } }, iconFor(app));
+  app.btn = el('button', { title:app.name, onclick:() => { app.tab ? openTab(app) : app === current ? drawer(false) : go(app); } }, iconFor(app));
   app.btn.setAttribute('aria-label', app.name);
   list.append(app.btn);
   app.place ??= 100 + apps.length;
@@ -363,7 +372,7 @@ function makeCard(app){
     if (!app.card.isConnected) $('[data-tab=fav]').focus();
   } });
   app.star.setAttribute('aria-label', app.name + ' as favorite');
-  app.open = el('a', { className:'open', href:'#' + app.repo });
+  app.open = el('a', { className:'open', ...target(app) });
   app.shut = el('button', { className:'plain', textContent:'Close', onclick:() => { quit(app); app.open.focus(); } });
   app.shut.setAttribute('aria-label', 'Close ' + app.name);
   app.card = el('li', { className:'card' }, el('div', { className:'pic' }, iconFor(app)), app.star,
@@ -494,7 +503,7 @@ function marks(){
     a.btn.classList.toggle('on', !!a.frame);
     a.btn.classList.toggle('cur', a === current);
     a.btn.toggleAttribute('aria-current', a === current);
-    a.go.textContent = a.frame ? 'Go back' : 'Open';
+    a.go.textContent = a.frame ? 'Go back' : a.tab ? 'Open in new tab' : 'Open';
     a.open.textContent = a.frame ? 'Go back' : 'Open app';
     a.open.setAttribute('aria-label', a.open.textContent + ': ' + a.name);
     a.shut.hidden = !a.frame;
@@ -558,7 +567,7 @@ function show(app){
   app.li.classList.add('full'); app.page.inert = false;
   if (before || !listed() || calm.matches) paint(rgb(app.color));
   document.title = app.name;
-  store.set('switcher-recent', [app.repo, ...(store.get('switcher-recent') || []).filter(r => r !== app.repo)]);
+  used(app);
   marks();
   const done = () => { moving = null; if (current === app) { paint(rgb(app.color)); document.body.classList.add('in-app'); if (!before) hint(); try { app.frame.contentWindow.focus(); } catch {} } };
   if (before) { before.li.classList.remove('full'); before.page.inert = true; tell(before); reveal(app, true); done(); }
@@ -586,6 +595,7 @@ const go = app => { location.hash = app ? app.repo : ''; };
 function route(){
   const want = decodeURIComponent(location.hash.slice(1)).toLowerCase();
   const app = apps.find(a => a.repo.toLowerCase() === want);
+  if (app?.tab) return location.replace(app.url);
   app ? show(app) : leave();
 }
 function keys(e){
