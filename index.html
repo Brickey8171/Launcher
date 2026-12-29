@@ -146,6 +146,9 @@ body.in-app #grid{visibility:hidden}
 .tools [aria-pressed=true]{background:#2c2542;border-color:#4a3f6b;color:#cdbdff}
 .tools small{font-size:14px;margin-left:5px;opacity:.85}
 .tools select{margin-left:auto;background:#181a26;border-color:#363a4d;font-weight:400;color:#dcdde8;cursor:pointer}
+#also{display:flex;align-items:center;gap:9px;height:42px;margin-left:auto;padding:0 10px;color:#b9bbcc;font-size:15px;cursor:pointer;white-space:nowrap}
+#also[hidden]{display:none}#also:not([hidden])~*{margin-left:0!important}
+#removed{width:18px;height:18px;margin:0;accent-color:#cdbdff;cursor:pointer}
 #again{background:#181a26;border-color:#363a4d;width:44px;padding:0;display:grid;place-items:center}
 #again svg{width:18px;height:18px}
 #again.busy svg{animation:turn .8s linear infinite}
@@ -170,7 +173,7 @@ body.in-app #grid{visibility:hidden}
 .foot .open{margin-left:auto;background:#2c2542;border:1px solid #4a3f6b;color:#cdbdff;font-weight:700;border-radius:10px;padding:8px 16px;text-decoration:none;white-space:nowrap}
 @media (hover:hover){.foot .open:hover{background:#3a3158}.star:hover{color:#ffd15c}}
 .none{padding:48px 0;text-align:center;color:#b9bbcc}
-@media (max-width:560px){#grid{padding:14px 14px 24px}.tools button{padding:0 11px}.tools select{margin-left:0;flex:1}
+@media (max-width:560px){#grid{padding:14px 14px 24px}.tools button{padding:0 11px}.tools select{margin-left:0;flex:1;min-width:104px}#also{margin-left:0;padding:0 6px 0 2px}
   .card{grid-template:"icon name star" auto "icon text text" auto "icon net net" auto "foot foot foot" auto/60px 1fr auto;column-gap:14px;padding:16px}.card h2{margin:2px 0 4px;font-size:20px}.foot{margin-top:14px;padding-top:12px}}
 
 /* The bar stays put in both modes */
@@ -238,6 +241,7 @@ body:not(.touch).app-on.peek nav,body:not(.touch).app-on nav:has(:focus-visible)
     <button data-tab="all">All apps<small></small></button>
     <button data-tab="fav">Favorites<small></small></button>
     <button data-tab="recent">Recent</button>
+    <label id="also" hidden><input type="checkbox" id="removed"><span>Show removed apps</span></label>
     <select id="sort" aria-label="Sort by"><option value="featured">Featured</option><option value="name">Name</option><option value="new">Last updated</option></select>
     <button id="again" aria-label="Look for new apps" title="Look for new apps"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15.5 9a6.5 6.5 0 1 1-2-4.7"/><path d="M15.8 1.6v3.6h-3.6" stroke-linejoin="round"/></svg></button>
   </div>
@@ -323,7 +327,7 @@ const DE = {
   'View':'Ansicht', 'Windows':'Fenster', 'List':'Liste', 'Install':'Installieren', 'App list':'App-Liste', 'App bar':'App-Leiste',
   'All apps':'Alle Apps', 'Favorites':'Favoriten', 'Recent':'Zuletzt', 'Sort by':'Sortieren nach', 'Featured':'Empfohlen', 'Last updated':'Zuletzt aktualisiert',
   'Edit':'Bearbeiten', 'Edit home screen':'Startseite bearbeiten', 'Drag to sort. Removed apps can be added back any time.':'Zum Sortieren ziehen. Entfernte Apps kannst du jederzeit wieder hinzufügen.',
-  'Removed':'Entfernt', 'Remove':'Entfernen', 'Add':'Hinzufügen', 'Done':'Fertig', 'Reset':'Zurücksetzen', 'My order':'Meine Reihenfolge', 'Move with the arrow keys':'Mit den Pfeiltasten verschieben',
+  'Removed':'Entfernt', 'Show removed apps':'Entfernte zeigen', 'Remove':'Entfernen', 'Add':'Hinzufügen', 'Done':'Fertig', 'Reset':'Zurücksetzen', 'My order':'Meine Reihenfolge', 'Move with the arrow keys':'Mit den Pfeiltasten verschieben',
   'Look for new apps':'Nach neuen Apps suchen', 'Show the app bar':'App-Leiste zeigen',
   'Swipe from the left edge to switch apps':'Wisch vom linken Rand, um die App zu wechseln',
   'Apps you open show up here':'Geöffnete Apps erscheinen hier', 'Apps you open show up here.':'Hier erscheinen Apps, die du geöffnet hast.',
@@ -470,7 +474,7 @@ async function check(app){
     n.append(text);
   }
 }
-const checkAll = () => { apps.forEach(check); keep(); };
+const checkAll = () => { all.forEach(check); keep(); };
 /* Keep the switcher's own files saved too, in case another app cleared them. */
 async function keep(){
   if (!canLook || !navigator.onLine) return;
@@ -502,21 +506,25 @@ function makeCard(app){
     app.text2 = el('p'), net(app),
     el('div', { className:'foot' }, app.code = el('a', { className:'plain', href:`https://github.com/${USER}/${app.repo}`, target:'_blank', rel:'noopener' }), app.shut, app.open));
 }
+/* The apps in the list: those on the home screen, and the removed ones if wanted. */
+const pool = () => store.get('switcher-peek') ? all : apps;
 function fill(){
-  const recent = store.get('switcher-recent') || [], when = a => recent.indexOf(a.repo);
+  const recent = store.get('switcher-recent') || [], when = a => recent.indexOf(a.repo), order = store.get('switcher-order');
   const has = a => tab === 'all' || (tab === 'fav' ? favs.includes(a.repo) : when(a) >= 0);
-  const by = { featured:store.get('switcher-order') ? (a, b) => apps.indexOf(a) - apps.indexOf(b) : (a, b) => a.place - b.place, name:(a, b) => a.name.localeCompare(b.name), new:(a, b) => (b.updated || '').localeCompare(a.updated || '') };
-  const shown = apps.filter(has).sort(tab === 'recent' ? (a, b) => when(a) - when(b) : by[$('#sort').value]);
+  const spot = a => { const i = order.indexOf(a.repo); return i < 0 ? 999 : i; };
+  const by = { featured:order ? (a, b) => spot(a) - spot(b) : (a, b) => a.place - b.place, name:(a, b) => a.name.localeCompare(b.name), new:(a, b) => (b.updated || '').localeCompare(a.updated || '') };
+  const shown = pool().filter(has).sort(tab === 'recent' ? (a, b) => when(a) - when(b) : by[$('#sort').value]);
   const focus = document.activeElement;
   $('#cards').replaceChildren(...shown.map(a => a.card));
   if (focus?.isConnected && focus !== document.activeElement) focus.focus({ preventScroll:true });
   if (!shown.length) $('#cards').append(el('li', { className:'none', textContent: t(tab === 'fav' ? 'Tap the star on an app to keep it here.' : 'Apps you open show up here.') }));
   $('#cards').style.gridTemplateColumns = shown.length ? '' : '1fr';
-  $('[data-tab=all] small').textContent = apps.length;
-  $('[data-tab=fav] small').textContent = apps.filter(a => favs.includes(a.repo)).length;
+  $('[data-tab=all] small').textContent = pool().length;
+  $('[data-tab=fav] small').textContent = pool().filter(a => favs.includes(a.repo)).length;
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === tab));
   $('#sort').hidden = tab === 'recent'; $('#again').style.marginLeft = tab === 'recent' ? 'auto' : '';
-  apps.forEach(a => a.star.setAttribute('aria-pressed', favs.includes(a.repo)));
+  $('#also').hidden = apps.length === all.length; $('#removed').checked = !!store.get('switcher-peek');
+  all.forEach(a => a.star.setAttribute('aria-pressed', favs.includes(a.repo)));
 }
 function look(v){
   view = v; store.set('switcher-view', v);
@@ -529,6 +537,7 @@ document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b
 $('#sort').onchange = () => { store.set('switcher-sort', $('#sort').value); fill(); };
 $('#sort').value = store.get('switcher-sort') || 'featured';
 if (!$('#sort').value) $('#sort').value = 'featured';
+$('#removed').onchange = () => { store.set('switcher-peek', $('#removed').checked); fill(); };
 $('#again').onclick = async () => {
   const before = all.length;
   $('#again').classList.add('busy'); $('#said').textContent = '';
@@ -548,7 +557,7 @@ function arrange(){
   apps = sorted.filter(a => !gone.includes(a.repo));
   if (!apps.length) apps = sorted;
   sorted.forEach((a, i) => {
-    a.li.hidden = !apps.includes(a); a.li.style.order = i;
+    a.li.hidden = !apps.includes(a) && a !== current; a.li.style.order = i;
     if (row.moveBefore && a.li.isConnected) row.moveBefore(a.li, null);
   });
   if (!current) reveal(apps.includes(stay) ? stay : apps[Math.min(Math.max(was, 0), apps.length - 1)], true);
@@ -640,6 +649,7 @@ function onScroll(){
 let goal = 0, gliding = 0;
 function halt(){ cancelAnimationFrame(gliding); gliding = 0; row.style.scrollSnapType = ''; }
 function reveal(app, jump){
+  if (!apps.includes(app)) app = focused;   // removed apps have no window in the row
   goal = Math.max(0, apps.indexOf(app));
   if (jump || calm.matches) { halt(); row.scrollTo({ left:goal * step(), behavior:'instant' }); return; }
   if (gliding) return;                 // already moving: it just heads for the new goal
@@ -791,7 +801,7 @@ function quit(app){
   app.li.classList.remove('live'); app.quit.hidden = true; marks();
 }
 function marks(){
-  for (const a of apps) {
+  for (const a of all) {
     a.btn.classList.toggle('cur', a === current);
     a.btn.toggleAttribute('aria-current', a === current);
     a.go.textContent = t(a.frame ? 'Go back' : a.tab ? 'Open in new tab' : 'Open');
@@ -869,7 +879,7 @@ function show(app){
   const before = current;
   if (!before) { reveal(app, true); if (!app.card.isConnected) { tab = 'all'; fill(); } }
   start(app);
-  current = app;
+  current = app; app.li.hidden = false;
   document.body.classList.add('app-on'); drawer(false);
   if (!before) peek(1800);             // seen once on opening, so it is clear where it went
   app.li.classList.add('full'); app.page.inert = false;
@@ -878,8 +888,8 @@ function show(app){
   used(app);
   marks();
   const done = () => { moving = null; if (current === app) { paint(rgb(app.color)); document.body.classList.add('in-app'); if (!before) hint(); try { app.frame.contentWindow.focus(); } catch {} } };
-  if (before) { before.li.classList.remove('full'); before.page.inert = true; tell(before); reveal(app, true); done(); }
-  else if (calm.matches) done();
+  if (before) { before.li.classList.remove('full'); before.li.hidden = !apps.includes(before); before.page.inert = true; tell(before); reveal(app, true); done(); }
+  else if (calm.matches || (listed() && !app.card.isConnected) || (!listed() && !apps.includes(app))) done();
   else { moving = app.win.animate(zoom(app), { duration:320, easing:'cubic-bezier(.2,.8,.2,1)' }); moving.onfinish = done; }
   tell(app);
 }
@@ -893,17 +903,17 @@ function leave(){
   tell(app); checkAll();
   if (listed()) { fill(); if (!app.card.isConnected) { tab = 'all'; fill(); } app.card.scrollIntoView({ block:'nearest' }); }
   marks(); reveal(app, true); onScroll();
-  const done = () => { moving = null; app.li.classList.remove('full'); };
-  if (calm.matches) done();
+  const done = () => { moving = null; app.li.classList.remove('full'); app.li.hidden = !apps.includes(app); };
+  if (calm.matches || !(listed() ? app.card.isConnected : apps.includes(app))) done();
   else { moving = app.win.animate(zoom(app).reverse(), { duration:280, easing:'cubic-bezier(.3,0,.1,1)' }); moving.onfinish = done; }
-  (listed() ? app.open : app.go).focus({ preventScroll:true });
+  (listed() ? app.open : apps.includes(app) ? app.go : focused.go).focus({ preventScroll:true });
 }
 /* The address decides what is open, so the browser's back button and links like /#Kiln work. */
 const go = app => { location.hash = app ? app.repo : ''; };
 function route(){
   const want = decodeURIComponent(location.hash.slice(1)).toLowerCase();
   const app = all.find(a => a.repo.toLowerCase() === want);
-  if (app && (app.tab || !apps.includes(app))) return location.replace(app.url);
+  if (app && app.tab) return location.replace(app.url);
   app ? show(app) : leave();
 }
 function keys(e){
