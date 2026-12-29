@@ -12,7 +12,41 @@ An app switcher for everything on [Brickey8171's GitHub Pages](https://brickey81
 - **Install it:** the Install button at the top adds the launcher as an app (Chrome, Edge and other Chromium browsers). On iPhone and iPad it shows the steps for Safari.
 - **English and German:** follows the browser's language; the DE/EN button at the top switches it. German texts are in the `DE` list and each app's `de` line in `index.html`.
 - **Direct links:** `https://brickey8171.github.io/Launcher/#Kiln` opens Kiln straight away.
-- **New apps appear by themselves:** any public repo with GitHub Pages switched on is added within an hour, using the page's own title, description, colour and icon.
+- **New apps appear by themselves:** see below.
+
+## Adding a new app
+
+Make the repo public and switch on GitHub Pages. That's all: the launcher finds it within a few minutes, or straight away with the ↻ button in the list or by opening `https://brickey8171.github.io/Launcher/#RepoName`.
+
+It reads the app's page and manifest and works out the rest:
+
+| What | Where it comes from |
+| --- | --- |
+| Name | `apple-mobile-web-app-title`, or the page title up to the first dash or colon |
+| Description | the repo's description on GitHub, or the page's `description`; German if the page has `lang="de"` |
+| Icon | the largest icon in the manifest, or the page's own icon |
+| Colours | the strongest colour in the icon, or `theme-color` |
+| Category and symbols | the manifest's `categories`, the repo's topics and words in the description |
+| Works offline | whether it has a service worker |
+| Opens in its own tab | whether it uses a Spotify, Google, Discord or Microsoft login |
+
+To change any of it, add a `launcher` part to the app's own manifest. Every line is optional:
+
+```json
+"launcher": {
+  "name": "My app",
+  "color": "#5fd3bc",
+  "tile": "#15706b",
+  "kind": "Game",
+  "float": "star gem cloud",
+  "about": "What it does, in one sentence.",
+  "de": "Das Gleiche auf Deutsch.",
+  "tab": false,
+  "hide": false
+}
+```
+
+`color` is the background, `tile` the window, `hide` keeps the app out of the launcher. Symbols for `float`: heart play bubble cat gem flame cloud star swap file image note person pencil mail fork carrot pot tag letter disc hedgehog cassette clock bolt leaf pin lock house book chart pad brick.
 
 ## Drifting symbols
 

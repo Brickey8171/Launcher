@@ -14,7 +14,7 @@ self.addEventListener('fetch', e => {
   if (request.method !== 'GET' || !request.url.startsWith(self.location.origin)) return;
   const url = request.url.split(/[?#]/)[0], path = url.startsWith(ROOT) ? url.slice(ROOT.length) : null;
   const own = path !== null && OWN.test(path);
-  if (!own && !(request.destination === 'image' && url.endsWith('/icons/apple-touch-icon.png'))) return;
+  if (!own && request.destination !== 'image') return;
   const key = path === 'index.html' ? ROOT : url;
   e.respondWith(fetch(request).then(res => {
     if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(key, copy))); }
