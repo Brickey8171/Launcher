@@ -45,7 +45,7 @@ kbd{font:inherit;font-weight:700}
 .about .net{margin-bottom:11px}
 .card .net{grid-area:net;margin-top:12px;color:#b9bbcc;font-size:14.5px}
 .card .net.saved{color:#7fdca4}
-.acts{display:flex;gap:18px;align-items:center}
+.acts{display:flex;white-space:nowrap;gap:18px;align-items:center}
 .acts .go{background:var(--ink);color:var(--wall);font-weight:700;padding:9px 20px;border-radius:8px;text-decoration:none}
 .acts .plain{padding:9px 0;text-underline-offset:3px;text-decoration:underline}
 
@@ -138,6 +138,27 @@ nav :focus-visible{outline-color:#fff;outline-offset:-2px}
 #list .on::after{width:6px}
 #list .cur::after{width:26px}
 nav .end{width:104px;flex:none}
+/* Phones and tablets: an open app gets the whole screen and the bar becomes a
+   drawer on the left. main keeps the bar's space so the cards don't jump. */
+#probe{position:fixed;visibility:hidden;pointer-events:none;padding:var(--safe-t) 0 var(--safe-b)}
+#grip,#scrim,#hint{display:none}
+.touch.app-on main{margin-bottom:calc(var(--bar) + var(--safe-b))}
+.touch.app-on nav{position:fixed;inset:0 auto 0 0;height:auto;width:calc(76px + env(safe-area-inset-left,0px));flex-direction:column;justify-content:safe center;gap:4px;overflow:hidden auto;
+  padding:calc(8px + var(--safe-t)) 6px calc(8px + var(--safe-b)) calc(6px + env(safe-area-inset-left,0px));transform:translateX(-101%);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.touch.app-on.drawer nav{transform:none;box-shadow:4px 0 24px rgb(0 0 0/.35)}
+.touch.app-on #all{margin:0;flex-direction:column;gap:5px;height:auto;padding:8px 4px;font-size:13px}
+.touch.app-on #all span{display:inline}
+.touch.app-on #list{flex-direction:column;margin:0;gap:0}
+.touch.app-on #list button{width:64px;height:46px}
+.touch.app-on #list button::after{left:1px;bottom:auto;top:50%;translate:0 -50%;width:4px;height:0;transition:height .2s}
+.touch.app-on #list .on::after{height:6px}
+.touch.app-on #list .cur::after{height:26px}
+.touch.app-on nav .end{display:none}
+.touch.app-on #scrim{display:block;position:fixed;inset:0;z-index:8;background:rgb(0 0 0/.45);opacity:0;pointer-events:none;transition:opacity .22s;touch-action:none}
+.touch.app-on.drawer #scrim{opacity:1;pointer-events:auto}
+.touch.in-app #grip{display:block;position:fixed;z-index:7;left:0;top:70%;width:20px;height:76px;touch-action:none}
+#grip::before{content:"";position:absolute;left:3px;top:12px;width:5px;height:52px;border-radius:3px;background:#fff;opacity:.75;box-shadow:0 0 0 1px rgb(0 0 0/.35)}
+.touch.in-app #hint.on{display:block;position:fixed;z-index:7;left:calc(26px + env(safe-area-inset-left,0px));top:70%;margin:18px 0 0;max-width:min(270px,70vw);padding:9px 14px;border-radius:9px;background:#141824;color:#fff;font-size:15px;pointer-events:none}
 @media (max-width:700px){.view button{padding:0 11px}.view span{display:none}.about{height:166px}#all span,nav .end{display:none}#list button{width:42px}nav{padding-inline:8px}}
 @media (max-height:520px){.name{height:36px;margin-bottom:8px;font-size:24px}.about{height:58px}.about .net,.about p{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -168,6 +189,10 @@ nav .end{width:104px;flex:none}
   <ul id="cards"></ul>
 </section>
 </main>
+<div id="scrim"></div>
+<button id="grip" aria-label="Show the app bar"></button>
+<p id="hint">Swipe from the left edge to switch apps</p>
+<div id="probe"></div>
 <nav aria-label="App bar">
   <button id="all" aria-label="All apps"><svg viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><rect y="0" width="9" height="5.5" rx="1.2"/><rect x="11" width="13" height="5.5" rx="1.2"/><rect y="7.25" width="14" height="5.5" rx="1.2"/><rect x="16" y="7.25" width="8" height="5.5" rx="1.2"/><rect y="14.5" width="9" height="5.5" rx="1.2"/><rect x="11" y="14.5" width="13" height="5.5" rx="1.2"/></svg><span>All apps</span></button>
   <div id="list"></div>
@@ -263,7 +288,7 @@ function add(app){
         el('a', { className:'plain', href:app.url, target:'_blank', rel:'noopener', textContent:'New tab' }))));
   li.addEventListener('focusin', () => { if (!current && focused !== app) reveal(app); });
   row.append(li);
-  app.btn = el('button', { title:app.name, onclick:() => go(app) }, iconFor(app));
+  app.btn = el('button', { title:app.name, onclick:() => { app === current ? drawer(false) : go(app); } }, iconFor(app));
   app.btn.setAttribute('aria-label', app.name);
   list.append(app.btn);
   app.place ??= 100 + apps.length;
@@ -383,9 +408,13 @@ $('#again').onclick = async () => {
 };
 
 /* ---------- layout and wallpaper ---------- */
+const touch = matchMedia('(pointer:coarse)');
 function size(){
-  const cs = getComputedStyle($('nav')), W = innerWidth;
-  const H = innerHeight - $('nav').offsetHeight - (parseFloat(getComputedStyle($('header')).paddingTop) - 14);
+  const W = innerWidth;
+  const safe = getComputedStyle($('#probe')), top = parseFloat(safe.paddingTop), end = parseFloat(safe.paddingBottom);
+  document.body.classList.toggle('touch', touch.matches);
+  // On touch screens the app fills the screen; upright, it only stays clear of the home indicator.
+  const H = innerHeight - top - (touch.matches ? (innerHeight > W ? end : 0) : $('nav').offsetHeight);
   const low = innerHeight <= 520;
   const room = row.clientHeight - (low ? 44 + 58 : 62 + (W > 700 ? 148 : 176));
   const s = Math.max(.2, Math.min(room / H, (W > 700 ? .66 : .76)));
@@ -447,6 +476,7 @@ function wire(app){
     Object.defineProperty(d, 'hidden', { configurable:true, get:away });
     Object.defineProperty(d, 'visibilityState', { configurable:true, get:() => away() ? 'hidden' : 'visible' });
     w.addEventListener('keydown', keys, true);
+    edge(w);
     d.addEventListener('click', e => {
       const a = e.target.closest?.('a[href]');
       if (a && !a.target && /^https?:$/.test(a.protocol) && a.origin !== w.location.origin) a.target = '_blank';
@@ -464,12 +494,50 @@ function marks(){
     a.btn.classList.toggle('on', !!a.frame);
     a.btn.classList.toggle('cur', a === current);
     a.btn.toggleAttribute('aria-current', a === current);
-    a.go.textContent = a.frame ? 'Go back in' : 'Open';
+    a.go.textContent = a.frame ? 'Go back' : 'Open';
     a.open.textContent = a.frame ? 'Go back' : 'Open app';
     a.open.setAttribute('aria-label', a.open.textContent + ': ' + a.name);
     a.shut.hidden = !a.frame;
     a.card.classList.toggle('on', !!a.frame);
   }
+}
+
+/* ---------- the drawer on touch screens ---------- */
+function drawer(open){
+  document.body.classList.toggle('drawer', open);
+  $('nav').inert = touch.matches && !!current && !open;
+  if (open) { $('#hint').classList.remove('on'); store.set('switcher-hint', 9); }
+}
+/* A swipe that begins at the left edge opens it. Claiming the touch right away
+   keeps iPhones from treating the same swipe as "back". */
+function edge(target){
+  let from = null;
+  target.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    from = current && touch.matches && e.touches.length === 1 && t.clientX < 22 ? t : null;
+    if (from && e.cancelable) e.preventDefault();
+  }, { capture:true, passive:false });
+  target.addEventListener('touchmove', e => {
+    if (!from) return;
+    const t = e.touches[0], x = t.clientX - from.clientX;
+    if (x > 24 && x > Math.abs(t.clientY - from.clientY)) { from = null; drawer(true); }
+  }, { capture:true, passive:true });
+}
+$('#grip').onclick = () => drawer(true);
+$('#grip').addEventListener('touchend', e => { e.preventDefault(); drawer(true); });
+edge($('#grip'));
+$('#scrim').onclick = () => drawer(false);
+for (const n of [$('#scrim'), $('nav')]) {
+  let x = 0;
+  n.addEventListener('touchstart', e => x = e.touches[0].clientX, { passive:true });
+  n.addEventListener('touchmove', e => { if (e.touches[0].clientX - x < -30) drawer(false); }, { passive:true });
+}
+function hint(){                       // the first two times an app opens
+  const n = store.get('switcher-hint') || 0;
+  if (!touch.matches || n > 1) return;
+  store.set('switcher-hint', n + 1);
+  $('#hint').classList.add('on');
+  setTimeout(() => $('#hint').classList.remove('on'), 4000);
 }
 
 /* ---------- opening and leaving ---------- */
@@ -486,12 +554,13 @@ function show(app){
   if (!before) { reveal(app, true); if (!app.card.isConnected) { tab = 'all'; fill(); } }
   start(app);
   current = app;
+  document.body.classList.add('app-on'); drawer(false);
   app.li.classList.add('full'); app.page.inert = false;
   if (before || !listed() || calm.matches) paint(rgb(app.color));
   document.title = app.name;
   store.set('switcher-recent', [app.repo, ...(store.get('switcher-recent') || []).filter(r => r !== app.repo)]);
   marks();
-  const done = () => { moving = null; if (current === app) { paint(rgb(app.color)); document.body.classList.add('in-app'); try { app.frame.contentWindow.focus(); } catch {} } };
+  const done = () => { moving = null; if (current === app) { paint(rgb(app.color)); document.body.classList.add('in-app'); if (!before) hint(); try { app.frame.contentWindow.focus(); } catch {} } };
   if (before) { before.li.classList.remove('full'); before.page.inert = true; tell(before); reveal(app, true); done(); }
   else if (calm.matches) done();
   else { moving = app.win.animate(zoom(app), { duration:320, easing:'cubic-bezier(.2,.8,.2,1)' }); moving.onfinish = done; }
@@ -501,7 +570,7 @@ function leave(){
   if (!current) return;
   moving?.finish();
   const app = current; current = null;
-  document.body.classList.remove('in-app');
+  document.body.classList.remove('in-app', 'app-on'); drawer(false);
   document.title = "Brickey's apps";
   app.page.inert = true;
   tell(app); checkAll();
@@ -548,6 +617,7 @@ row.addEventListener('click', e => {   // clicking a neighbour brings it to the 
   if (app !== focused) { e.preventDefault(); reveal(app); }
 });
 addEventListener('hashchange', route);
+touch.addEventListener('change', () => dispatchEvent(new Event('resize')));
 addEventListener('resize', () => { const f = current || focused; size(); if (f) reveal(f, true); });
 
 /* ---------- installing ---------- */
