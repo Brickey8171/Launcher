@@ -186,15 +186,15 @@ nav .end{width:104px;flex:none}
    themselves; add an entry here only to give one a nicer name, colour
    or preview (previews/<repo>-wide.webp and previews/<repo>-tall.webp).
    color is the page background, tile the colour behind the big icon (icons/big-<repo>.webp).
-   offline: the app has a service worker; the files listed are ones it can't start without.
+   offline: the app has a service worker, so it can be saved for offline.
    ------------------------------------------------------------------ */
 const APPS = [
-  { repo:'TT-Wrapped',  name:'TT-Wrapped',          color:'#9ad0f7', tile:'#70b1d4', icon:'@icons/apple-touch-icon.png', kind:'Entertainment', updated:'2026-12-26', offline:['js/app.js', 'css/style.css'], about:'Turns your TikTok data export into a year in review, card by card.' },
-  { repo:'Emberwing',   name:'Emberwing',           color:'#c7371f', tile:'#8f2415', icon:'@icons/apple-touch-icon.png', kind:'Game', updated:'2026-12-19', offline:['assets/menu_bg.webp', 'assets/dragon_moss.webp', 'assets/wind.webp'], about:'Dive the hills, ride the slopes and chase the sunset on a small dragon.' },
-  { repo:'Convertly',   name:'Convertly',           color:'#ff8a57', tile:'#c9572e', icon:'icons/convertly.svg',         kind:'Utilities', updated:'2026-12-18', about:'Converts images, audio, video, documents and spreadsheets.' },
-  { repo:'Lebenslauf',  name:'Lebenslauf-Ersteller',color:'#d3dfea', tile:'#142f48', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-27', offline:[], about:'Makes a CV and a matching cover letter, then saves them as PDF.' },
-  { repo:'Kochen',      name:'Kochbudget',          color:'#f5c84b', tile:'#693c27', icon:'@icons/apple-touch-icon.png', kind:'Lifestyle', updated:'2026-11-24', offline:[], about:'Plans a week of dinners and the shopping list, with Austrian supermarket prices.' },
-  { repo:'Kiln',        name:'Kiln',                color:'#2b579a', tile:'#193e74', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-23', offline:[], about:'A word processor that opens and saves Word files and works offline.' },
+  { repo:'TT-Wrapped',  name:'Wrapped',             color:'#9ad0f7', tile:'#70b1d4', icon:'@icons/apple-touch-icon.png', kind:'Entertainment', updated:'2026-12-29', offline:true, about:'Turns your TikTok or Instagram data export into a year in review, card by card.' },
+  { repo:'Emberwing',   name:'Emberwing',           color:'#c7371f', tile:'#8f2415', icon:'@icons/apple-touch-icon.png', kind:'Game', updated:'2026-12-19', offline:true, about:'Dive the hills, ride the slopes and chase the sunset on a small dragon.' },
+  { repo:'Convertly',   name:'Convertly',           color:'#ff8a57', tile:'#c9572e', icon:'icons/convertly.svg',         kind:'Utilities', updated:'2026-12-18', offline:true, about:'Converts images, audio, video, documents and spreadsheets.' },
+  { repo:'Lebenslauf',  name:'Lebenslauf-Ersteller',color:'#d3dfea', tile:'#142f48', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-27', offline:true, about:'Makes a CV and a matching cover letter, then saves them as PDF.' },
+  { repo:'Kochen',      name:'Kochbudget',          color:'#f5c84b', tile:'#693c27', icon:'@icons/apple-touch-icon.png', kind:'Lifestyle', updated:'2026-11-24', offline:true, about:'Plans a week of dinners and the shopping list, with Austrian supermarket prices.' },
+  { repo:'Kiln',        name:'Kiln',                color:'#2b579a', tile:'#193e74', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-23', offline:true, about:'A word processor that opens and saves Word files and works offline.' },
   { repo:'B-sel-Music', name:"Brösel's Gramophone", color:'#3b7035', tile:'#4e7f3c', icon:'icons/gramophone.svg',        kind:'Music', updated:'2026-11-01', about:'A pixel hedgehog plays an endless tune, even while you use other apps.' }
 ].map((a, i) => ({ ...a, preview:true, place:i }));
 
@@ -278,7 +278,7 @@ function remove(app){
 
 /* ---------- offline ---------- */
 /* An app is saved when its service worker is installed and its page (plus the
-   files it can't start without) is really in this browser's storage. */
+   scripts and styles that page asks for) is really in this browser's storage. */
 const NET = { saved:'<circle cx="9" cy="9" r="7.5"/><path d="m5.8 9.3 2.2 2.2 4.3-4.7"/>', can:'<path d="M9 2v9M5.5 7.8 9 11.3l3.5-3.5M2.5 15.5h13"/>', no:'<path d="M1.5 6.8a11 11 0 0 1 15 0M4.3 10a7 7 0 0 1 9.4 0"/><circle cx="9" cy="13.8" r=".8"/>' };
 const canLook = 'serviceWorker' in navigator && 'caches' in self && location.href.startsWith(BASE);
 function net(app){
@@ -292,9 +292,13 @@ async function savedState(app){
     const reg = await navigator.serviceWorker.getRegistration(app.url);
     const own = reg?.scope === app.url ? reg : null;
     if (!own) return app.offline ? 'can' : 'no';
-    const has = async f => !!await caches.match(app.url + f, { ignoreSearch:true });
-    const page = await has('') || await has('index.html');
-    return own.active && page && (await Promise.all((app.offline || []).map(has))).every(Boolean) ? 'saved' : 'can';
+    const find = u => caches.match(u, { ignoreSearch:true });
+    const page = own.active && (await find(app.url) || await find(app.url + 'index.html'));
+    if (!page) return 'can';
+    const d = new DOMParser().parseFromString(await page.text(), 'text/html');
+    const needs = [...d.querySelectorAll('script[src],link[rel=stylesheet][href]')]
+      .map(n => new URL(n.getAttribute('src') || n.getAttribute('href'), app.url).href).filter(u => u.startsWith(app.url));
+    return (await Promise.all(needs.map(find))).every(Boolean) ? 'saved' : 'can';
   } catch { return app.offline ? 'can' : 'no'; }
 }
 async function check(app){
@@ -567,7 +571,7 @@ async function describe(repo, i){
     const url = BASE + repo.name + '/', res = await fetch(url);
     if (!res.ok) return null;
     const html = await res.text(), d = new DOMParser().parseFromString(html, 'text/html');
-    if (/serviceWorker\s*\.\s*register/.test(html) || (await fetch(url + 'sw.js', { method:'HEAD' })).ok) app.offline = [];
+    if (/serviceWorker\s*\.\s*register/.test(html) || (await fetch(url + 'sw.js', { method:'HEAD' })).ok) app.offline = true;
     const meta = n => d.querySelector(`meta[name="${n}"]`)?.content;
     app.name = meta('apple-mobile-web-app-title') || d.title.split(/\s[–—|·-]\s/)[0].trim() || app.name;
     app.about ||= meta('description') || '';
