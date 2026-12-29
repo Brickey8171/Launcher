@@ -50,7 +50,7 @@ To change any of it, add a `launcher` part to the app's own manifest. Every line
 
 ## Drifting symbols
 
-Each app's `float` line names the symbols that drift about behind its window. The drawings are in `SYMBOLS` in `index.html`; `sky()` sets how many there are, their size and speed, and `drift()` gives each one a random path that stays clear of the text.
+Each app's `float` line names the symbols that drift about behind its window. The drawings are in `SYMBOLS` in `index.html`; `sky()` sets how many there are, their size and speed, `fields()` gives each one an area of its own so they never overlap, and `drift()` a random path in it that stays clear of texts and icons.
 
 ## Apps with a login
 
