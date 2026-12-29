@@ -926,7 +926,16 @@ row.addEventListener('click', e => {   // clicking a neighbour brings it to the 
 });
 addEventListener('hashchange', route);
 touch.addEventListener('change', () => dispatchEvent(new Event('resize')));
-addEventListener('resize', () => { const f = current || focused; skyFor = null; size(); if (f) reveal(f, true); });
+function relayout(){ const f = current || focused; skyFor = null; size(); if (f) reveal(f, true); onScroll(); }
+addEventListener('resize', relayout);
+/* iPhones report the notch and home indicator only after the page has been laid
+   out, and without a resize event. So measure again when the space itself changes. */
+let space = '';
+const room = new ResizeObserver(() => {
+  const now = [row.clientWidth, row.clientHeight, $('#probe').offsetHeight].join();
+  if (now !== space) { space = now; relayout(); }
+});
+room.observe(row); room.observe($('#probe'));
 
 /* ---------- installing ---------- */
 const installed = matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
