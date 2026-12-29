@@ -146,9 +146,8 @@ dialog h2{margin:0;font-size:21px}
 #set :focus-visible{outline-color:#cdbdff}
 /* The bar and the dialogs dress up for the console look */
 @font-face{font-family:Rounded;src:url(play.woff2) format("woff2");font-weight:100 900}
-.play nav,.play dialog,.play #back,.play #hint{font-family:Rounded,Bricolage,system-ui,sans-serif;font-weight:800}
+.play nav,.play dialog,.play #hint{font-family:Rounded,Bricolage,system-ui,sans-serif;font-weight:800}
 .play nav{background:#fff!important;color:#2a2140}
-.play #back{background:#fff!important;color:#2a2140!important;box-shadow:0 4px 0 rgb(0 0 0/.25),0 0 0 1.5px rgb(0 0 0/.12)!important}
 .play dialog{background:#fff;color:#2a2140;border:0;border-radius:30px;box-shadow:0 9px 0 rgb(0 0 0/.25)}
 .play #desk>p,.play #desk h3,.play #set legend,.play #desk .off b{color:#6a6180}
 .play #desk .act,.play #set .more{color:#5b35c4}.play #desk .act svg{fill:#e9e2ff;stroke:#5b35c4}
@@ -226,11 +225,6 @@ nav .end{width:104px;flex:none}
 .play .app.full .win{visibility:visible}
 .play:not(.app-on) nav{display:none}
 .in-app #home{visibility:hidden}
-/* With a mouse a tab at the left edge leads back from an app. */
-#back{display:none}
-body:not(.touch).in-app #back{display:flex;align-items:center;gap:9px;position:fixed;z-index:6;left:0;top:50%;height:64px;margin-top:-32px;width:26px;padding-left:6px;overflow:hidden;border-radius:0 12px 12px 0;background:#141824;color:#fff;font-size:15px;font-weight:700;white-space:nowrap;opacity:.85;box-shadow:0 0 0 1.5px rgb(255 255 255/.55);transition:width .2s cubic-bezier(.2,.8,.2,1),opacity .2s,padding .2s}
-body:not(.touch).in-app #back:is(:hover,:focus-visible,.tell){width:128px;padding-left:14px;opacity:1}
-#back svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 /* With a mouse: the bar slides out of the way and returns at the bottom edge. */
 #edge{display:none}
 body:not(.touch).in-app #edge{display:block;position:fixed;z-index:7;inset:auto 0 0;height:2px}
@@ -288,7 +282,6 @@ body:not(.touch).app-on.peek nav,body:not(.touch).app-on nav:has(:focus-visible)
 </main>
 <div id="scrim"></div>
 <div id="edge"></div>
-<button id="back" aria-label="All apps"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9.5 2 4 7l5.5 5"/></svg><span>All apps</span></button>
 <button id="grip" aria-label="Show the app bar"></button>
 <p id="hint">Swipe from the left edge to switch apps</p>
 <div id="probe"></div>
@@ -398,7 +391,7 @@ const DE = {
 let lang = store.get('switcher-lang') || (/^de/i.test(navigator.language) ? 'de' : 'en');
 const t = text => lang === 'de' && DE[text] || text;
 const fixed = [];                      // the page's own texts, each with its English original
-for (const n of document.querySelectorAll('header *, main *, nav, nav *, dialog *, #back, #back *, #grip, #hint, #grid')) {
+for (const n of document.querySelectorAll('header *, main *, nav, nav *, dialog *, #grip, #hint, #grid')) {
   for (const a of ['aria-label', 'title']) if (DE[n.getAttribute(a)]) { const en = n.getAttribute(a); fixed.push(() => n.setAttribute(a, t(en))); }
   for (const c of n.childNodes) if (c.nodeType === 3 && DE[c.data.trim()]) { const en = c.data; fixed.push(() => c.data = en.replace(en.trim(), t(en.trim()))); }
 }
@@ -986,7 +979,6 @@ $('#set1').onclick = () => { $('#set').close(); $('#edit').onclick(); };
 $('#set2').onclick = () => { $('#set').close(); $('#install').onclick(); };
 $('#set').onclick = e => { if (e.target === $('#set')) $('#set').close(); };
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('close', () => { if (home && !current && !$('dialog[open]')) home.contentWindow.focus(); });
-$('#back').onclick = () => go(null);
 
 /* ---------- opening and leaving ---------- */
 function zoom(app){                    // keyframes between the card and the full window
@@ -1014,7 +1006,7 @@ function show(app){
   document.title = app.name;
   used(app);
   marks();
-  const done = () => { moving = null; if (current === app) { paint(rgb(app.color)); document.body.classList.add('in-app'); inside()?.close(); if (!before) { hint(); $('#back').classList.add('tell'); setTimeout(() => $('#back').classList.remove('tell'), 2600); } try { app.frame.contentWindow.focus(); } catch {} } };
+  const done = () => { moving = null; if (current === app) { paint(rgb(app.color)); document.body.classList.add('in-app'); inside()?.close(); if (!before) hint(); try { app.frame.contentWindow.focus(); } catch {} } };
   if (before) { before.li.classList.remove('full'); before.li.hidden = !apps.includes(before); before.page.inert = true; tell(before); reveal(app, true); done(); }
   else if (calm.matches || (listed() && !app.card.isConnected) || (!listed() && !apps.includes(app))) done();
   else { moving = app.win.animate(zoom(app), { duration:320, easing:'cubic-bezier(.2,.8,.2,1)' }); moving.onfinish = done; }
