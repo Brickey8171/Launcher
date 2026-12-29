@@ -72,6 +72,20 @@ kbd{font:inherit;font-weight:700}
 body.in-app .app:not(.full) .win,body.in-app header,body.in-app .name,body.in-app .about{visibility:hidden}
 body.in-app #row{overflow:hidden}
 
+/* Symbols drifting around the window: right along the top, down the left side,
+   left along the bottom, up the right side. They stay behind everything. */
+#sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;color:var(--ink)}
+.list #sky,.in-app #sky{display:none}
+#sky div{position:absolute;inset:0;opacity:0;transition:opacity .5s}
+#sky div.on{opacity:.34}
+#sky span{position:absolute;left:0;top:0;animation:var(--lane) var(--t) linear infinite;animation-delay:calc(var(--t)*var(--p)*-1)}
+#sky svg{display:block;width:var(--z);height:var(--z);margin:calc(var(--z)/-2) 0 0 calc(var(--z)/-2);fill:currentColor;fill-rule:evenodd;animation:bob 5s ease-in-out infinite alternate;animation-delay:calc(var(--p)*-9s)}
+@keyframes bob{from{transform:translateY(-7px) rotate(-11deg)}to{transform:translateY(7px) rotate(11deg)}}
+@keyframes top{0%{transform:translate(var(--a),var(--y));opacity:0}12%,88%{opacity:1}100%{transform:translate(calc(100vw + 40px),var(--y));opacity:0}}
+@keyframes bottom{0%{transform:translate(calc(100vw + 40px),var(--y));opacity:0}12%,88%{opacity:1}100%{transform:translate(var(--a),var(--y));opacity:0}}
+@keyframes left{0%{transform:translate(var(--x),0);opacity:0}12%,88%{opacity:1}100%{transform:translate(var(--x),100vh);opacity:0}}
+@keyframes right{0%{transform:translate(var(--x),100vh);opacity:0}12%,88%{opacity:1}100%{transform:translate(var(--x),0);opacity:0}}
+
 /* Switch between windows and list */
 .view{display:flex;align-self:center;border-radius:9px;background:color-mix(in srgb,var(--ink),transparent 86%);padding:3px;gap:2px}
 .view button{display:flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:7px;font-size:15px;font-weight:600}
@@ -171,10 +185,11 @@ body:not(.touch).app-on.peek nav,body:not(.touch).app-on nav:has(:focus-visible)
 .touch.in-app #hint.on{display:block;position:fixed;z-index:7;left:calc(26px + env(safe-area-inset-left,0px));top:70%;margin:18px 0 0;max-width:min(270px,70vw);padding:9px 14px;border-radius:9px;background:#141824;color:#fff;font-size:15px;pointer-events:none}
 @media (max-width:700px){.view button{padding:0 11px}.view span{display:none}.about{height:166px;width:calc((100vw + var(--w))/2 - 16px)}.acts button:not([hidden])+a{display:none}#all span,nav .end{display:none}#list{flex:1;min-width:0;justify-content:safe center}#list button{flex:0 1 42px;min-width:34px}nav{padding-inline:8px}}
 @media (max-height:520px){.name{height:36px;margin-bottom:8px;font-size:24px}.about{height:58px}.about .net,.about p{display:none}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#sky span{animation:var(--lane) var(--t) linear infinite paused!important;animation-delay:calc(var(--t)*var(--p)*-1)!important}}
 </style>
 </head>
 <body>
+<div id="sky" aria-hidden="true"></div>
 <header>
   <h1>Brickey's apps</h1>
   <p class="tip"><kbd>Alt + ↑</kbd> brings you back here from any app</p>
@@ -225,25 +240,26 @@ body:not(.touch).app-on.peek nav,body:not(.touch).app-on nav:has(:focus-visible)
    or preview (previews/<repo>-wide.webp and previews/<repo>-tall.webp).
    color is the page background, tile the colour behind the big icon (icons/big-<repo>.webp).
    offline: the app has a service worker, so it can be saved for offline.
+   float: the symbols drifting around the window, from SYMBOLS below.
    about is the English description, de the German one.
    tab: opens in a tab of its own, for apps with a login that refuses to run inside another page.
    ------------------------------------------------------------------ */
 const APPS = [
-  { repo:'TT-Wrapped',  name:'Wrapped',             color:'#9ad0f7', tile:'#70b1d4', icon:'@icons/apple-touch-icon.png', kind:'Entertainment', updated:'2026-12-29', offline:true, about:'Turns your TikTok or Instagram data export into a year in review, card by card.',
+  { repo:'TT-Wrapped',  name:'Wrapped',             color:'#9ad0f7', tile:'#70b1d4', icon:'@icons/apple-touch-icon.png', kind:'Entertainment', updated:'2026-12-29', offline:true, float:'heart play cat bubble', about:'Turns your TikTok or Instagram data export into a year in review, card by card.',
     de:'Macht aus deinen TikTok- oder Instagram-Daten einen Jahresrückblick, Karte für Karte.' },
-  { repo:'Emberwing',   name:'Emberwing',           color:'#c7371f', tile:'#8f2415', icon:'@icons/apple-touch-icon.png', kind:'Game', updated:'2026-12-19', offline:true, about:'Dive the hills, ride the slopes and chase the sunset on a small dragon.',
+  { repo:'Emberwing',   name:'Emberwing',           color:'#c7371f', tile:'#8f2415', icon:'@icons/apple-touch-icon.png', kind:'Game', updated:'2026-12-19', offline:true, float:'gem flame cloud star', about:'Dive the hills, ride the slopes and chase the sunset on a small dragon.',
     de:'Stürz dich die Hügel hinab und jage mit einem kleinen Drachen dem Sonnenuntergang nach.' },
-  { repo:'Convertly',   name:'Convertly',           color:'#ff8a57', tile:'#c9572e', icon:'icons/convertly.svg',         kind:'Utilities', updated:'2026-12-18', offline:true, about:'Converts images, audio, video, documents and spreadsheets.',
+  { repo:'Convertly',   name:'Convertly',           color:'#ff8a57', tile:'#c9572e', icon:'icons/convertly.svg',         kind:'Utilities', updated:'2026-12-18', offline:true, float:'swap file image note', about:'Converts images, audio, video, documents and spreadsheets.',
     de:'Wandelt Bilder, Audio, Videos, Dokumente und Tabellen um.' },
-  { repo:'Lebenslauf',  name:'Lebenslauf-Ersteller',color:'#d3dfea', tile:'#142f48', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-27', offline:true, about:'Makes a CV and a matching cover letter, then saves them as PDF.',
+  { repo:'Lebenslauf',  name:'Lebenslauf-Ersteller',color:'#d3dfea', tile:'#142f48', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-27', offline:true, float:'person file pencil mail', about:'Makes a CV and a matching cover letter, then saves them as PDF.',
     de:'Erstellt einen Lebenslauf mit passendem Anschreiben und speichert beides als PDF.' },
-  { repo:'Kochen',      name:'Kochbudget',          color:'#f5c84b', tile:'#693c27', icon:'@icons/apple-touch-icon.png', kind:'Lifestyle', updated:'2026-11-24', offline:true, about:'Plans a week of dinners and the shopping list, with Austrian supermarket prices.',
+  { repo:'Kochen',      name:'Kochbudget',          color:'#f5c84b', tile:'#693c27', icon:'@icons/apple-touch-icon.png', kind:'Lifestyle', updated:'2026-11-24', offline:true, float:'fork carrot pot tag', about:'Plans a week of dinners and the shopping list, with Austrian supermarket prices.',
     de:'Plant Abendessen und Einkauf für die Woche, mit österreichischen Supermarktpreisen.' },
-  { repo:'Kiln',        name:'Kiln',                color:'#2b579a', tile:'#193e74', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-23', offline:true, about:'A word processor that opens and saves Word files and works offline.',
+  { repo:'Kiln',        name:'Kiln',                color:'#2b579a', tile:'#193e74', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-23', offline:true, float:'flame letter pencil file', about:'A word processor that opens and saves Word files and works offline.',
     de:'Eine Textverarbeitung, die Word-Dateien öffnet und speichert und auch offline läuft.' },
-  { repo:'B-sel-Music', name:"Brösel's Gramophone", color:'#3b7035', tile:'#4e7f3c', icon:'icons/gramophone.svg',        kind:'Music', updated:'2026-11-01', offline:true, about:'A pixel hedgehog plays an endless tune, even while you use other apps.',
+  { repo:'B-sel-Music', name:"Brösel's Gramophone", color:'#3b7035', tile:'#4e7f3c', icon:'icons/gramophone.svg',        kind:'Music', updated:'2026-11-01', offline:true, float:'note hedgehog disc note', about:'A pixel hedgehog plays an endless tune, even while you use other apps.',
     de:'Ein Pixel-Igel spielt eine endlose Melodie, auch während du andere Apps nutzt.' },
-  { repo:'MusicMover',  name:'MusicMover',          color:'#8a4bf0', tile:'#21143f', icon:'icons/musicmover.svg', kind:'Music', updated:'2026-12-29', tab:true, about:'Copies your liked songs and playlists from one Spotify account to another.',
+  { repo:'MusicMover',  name:'MusicMover',          color:'#8a4bf0', tile:'#21143f', icon:'icons/musicmover.svg', kind:'Music', updated:'2026-12-29', tab:true, float:'cassette note heart disc', about:'Copies your liked songs and playlists from one Spotify account to another.',
     de:'Kopiert deine Lieblingssongs und Playlists von einem Spotify-Konto auf ein anderes.' }
 ].map((a, i) => ({ ...a, preview:true, place:i }));
 
@@ -509,6 +525,7 @@ function onScroll(){
   });
   const near = apps[Math.round(at)];
   if (near !== focused) { focused = near; apps.forEach(x => x.li.classList.toggle('here', x === near)); }
+  if (!listed()) sky();
 }
 /* Moving along the row. A glide always heads for goal, so quick scrolling adds
    up instead of falling back to the app it came from. */
@@ -534,6 +551,59 @@ function move(by){
   const next = apps[Math.max(0, Math.min(apps.length - 1, from + by))];
   if (next && next !== apps[from]) reveal(next);
   return next;
+}
+
+/* ---------- drifting symbols ---------- */
+const SYMBOLS = {
+  heart:'M12 21C5 15.5 2.5 12 2.5 8.3A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 9.5 1.8C21.5 12 19 15.5 12 21z',
+  play:'M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM10 8v8l6.5-4z',
+  bubble:'M5 4h14a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-8l-5 4v-4H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z',
+  cat:'M4 3l5 3.5h6L20 3v10a8 8 0 0 1-16 0zM9 11a1.3 1.3 0 1 0 .01 0zM15 11a1.3 1.3 0 1 0 .01 0z',
+  gem:'M7 4h10l5 6-10 11L2 10zM9 10h6l-3 7z',
+  flame:'M12 2c1 4 6 6.5 6 12a6 6 0 0 1-12 0c0-2.5 1.2-4 2.5-5.5.3 1.5 1 2.3 2 2.5C10 8 10.5 5 12 2z',
+  cloud:'M7 19a5 5 0 0 1-.5-10 6 6 0 0 1 11.3 1A4.5 4.5 0 0 1 17.5 19z',
+  star:'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z',
+  swap:'M3 9.5h12V13l6-5-6-5v3.5H3zM21 14.5H9V11l-6 5 6 5v-3.5h12z',
+  file:'M7 2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM8 11h8v1.6H8zM8 15h8v1.6H8z',
+  image:'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM5.5 17h13l-4-6-3.5 4.5L9 13zM8 7.2a1.5 1.5 0 1 0 .01 0z',
+  note:'M9 4l11-2v13.5a3.5 3 0 1 1-2-2.7V7l-7 1.3v9.2a3.5 3 0 1 1-2-2.7z',
+  person:'M12 3a4.5 4.5 0 1 0 .01 0zM3.5 21a8.5 7.5 0 0 1 17 0z',
+  pencil:'M15.5 3.5l5 5L8.5 20.5 3 21.5l1-5.5z',
+  mail:'M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 7.5l8 6 8-6v2l-8 6-8-6z',
+  fork:'M7 2h1.5v6H10V2h1.5v6H13V2h1.5v7a3.5 3.5 0 0 1-2.5 3.3V22H9.5v-9.7A3.5 3.5 0 0 1 7 9z',
+  carrot:'M14 8c3 2 3 5 1 7L3 21l6-12c1.5-2 3.5-2 5-1zM15.5 7.5c-1-3 .5-5 1.5-5.5 1 1 1 2 .5 3.5C19 5 21 5 22 7c-1.5 2-4 2.5-6.5.5z',
+  pot:'M2 9h20v2.5h-2V17a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-5.5H2zM5 5.5h14V8H5zM10.5 3h3v2.5h-3z',
+  tag:'M3 3h9l9.5 9.5-9 9L3 12zM7 5.7a1.5 1.5 0 1 0 .01 0z',
+  letter:'M10 3h4l6.5 18h-4l-1.4-4H8.9l-1.4 4h-4zM10 13.6h4l-2-6z',
+  disc:'M12 2a10 10 0 1 0 .01 0zM12 8a4 4 0 1 0 .01 0zM12 10.8a1.2 1.2 0 1 0 .01 0z',
+  hedgehog:'M3 9h11v2h4v2h3v2h-2v2h-2v2h-3v-2H8v2H5v-2H3zM3 6h2v2H3zM7 6h2v2H7zM11 6h2v2h-2z',
+  cassette:'M3.5 5h17A1.5 1.5 0 0 1 22 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 17.5v-11A1.5 1.5 0 0 1 3.5 5zM8 9.5a2.5 2.5 0 1 0 .01 0zM16 9.5a2.5 2.5 0 1 0 .01 0z',
+  brick:'M2 5h12v6H2zM16 5h6v6h-6zM2 13h6v6H2zM10 13h12v6H10z'
+};
+/* lane, how far along it starts, seconds for the whole way, size */
+const DRIFT = [['top',.3,64,46], ['bottom',.45,70,54], ['left',.2,58,50], ['right',.7,62,44], ['top',.78,64,34], ['bottom',.92,70,38], ['left',.7,58,36]];
+let skyFor = null, skyLater;
+function sky(){                        // waits until the row has settled on an app
+  clearTimeout(skyLater);
+  if (skyFor === focused) return;
+  $('#sky .on')?.classList.remove('on');
+  skyFor = null;
+  skyLater = setTimeout(() => {
+    if (!focused || current) return;
+    skyFor = focused;
+    const list = (focused.float || 'brick').split(' '), small = innerWidth <= 700;
+    const win = focused.slot.getBoundingClientRect(), title = focused.li.firstChild.getBoundingClientRect(), text = focused.text1.parentElement.getBoundingClientRect();
+    const side = Math.max(18, win.left / 2), px = v => Math.round(v) + 'px';
+    const lanes = { top:{ '--a':px(win.left + win.width * .35), '--y':px(title.top + title.height / 2) }, bottom:{ '--a':px(win.left + win.width * (small ? .7 : .5)), '--y':px(text.top + text.height * .55) },
+                    left:{ '--x':px(side) }, right:{ '--x':px(innerWidth - side) } };
+    const layer = el('div', {}, ...DRIFT.slice(0, small ? 4 : 7).map(([lane, p, t, z], i) => {
+      const s = el('span', { innerHTML:`<svg viewBox="0 0 24 24"><path d="${SYMBOLS[list[(i + (i > 3 ? 2 : 0)) % list.length]]}"/></svg>` });
+      for (const [k, v] of Object.entries({ ...lanes[lane], '--lane':lane, '--p':p, '--t':t + 's', '--z':px(small ? z * .7 : z) })) s.style.setProperty(k, v);
+      return s;
+    }));
+    [...$('#sky').children].forEach(old => setTimeout(() => old.remove(), 500));
+    $('#sky').append(layer); layer.offsetWidth; layer.classList.add('on');
+  }, 200);
 }
 
 /* ---------- running apps ---------- */
@@ -749,7 +819,7 @@ row.addEventListener('click', e => {   // clicking a neighbour brings it to the 
 });
 addEventListener('hashchange', route);
 touch.addEventListener('change', () => dispatchEvent(new Event('resize')));
-addEventListener('resize', () => { const f = current || focused; size(); if (f) reveal(f, true); });
+addEventListener('resize', () => { const f = current || focused; skyFor = null; size(); if (f) reveal(f, true); });
 
 /* ---------- installing ---------- */
 const installed = matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
