@@ -220,7 +220,7 @@ const APPS = [
   { repo:'Lebenslauf',  name:'Lebenslauf-Ersteller',color:'#d3dfea', tile:'#142f48', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-27', offline:true, about:'Makes a CV and a matching cover letter, then saves them as PDF.' },
   { repo:'Kochen',      name:'Kochbudget',          color:'#f5c84b', tile:'#693c27', icon:'@icons/apple-touch-icon.png', kind:'Lifestyle', updated:'2026-11-24', offline:true, about:'Plans a week of dinners and the shopping list, with Austrian supermarket prices.' },
   { repo:'Kiln',        name:'Kiln',                color:'#2b579a', tile:'#193e74', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-23', offline:true, about:'A word processor that opens and saves Word files and works offline.' },
-  { repo:'B-sel-Music', name:"Brösel's Gramophone", color:'#3b7035', tile:'#4e7f3c', icon:'icons/gramophone.svg',        kind:'Music', updated:'2026-11-01', about:'A pixel hedgehog plays an endless tune, even while you use other apps.' }
+  { repo:'B-sel-Music', name:"Brösel's Gramophone", color:'#3b7035', tile:'#4e7f3c', icon:'icons/gramophone.svg',        kind:'Music', updated:'2026-11-01', offline:true, about:'A pixel hedgehog plays an endless tune, even while you use other apps.' }
 ].map((a, i) => ({ ...a, preview:true, place:i }));
 
 const HIDE = [];                       // repo names to leave out, e.g. ['Kiln']
