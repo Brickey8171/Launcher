@@ -16,7 +16,7 @@ An app switcher for everything on [Brickey8171's GitHub Pages](https://brickey81
 
 ## Drifting symbols
 
-Each app's `float` line names the symbols that drift around its window. The drawings are in `SYMBOLS` in `index.html`; `DRIFT` sets how many there are and how fast they move.
+Each app's `float` line names the symbols that drift about behind its window. The drawings are in `SYMBOLS` in `index.html`; `sky()` sets how many there are, their size and speed, and `drift()` gives each one a random path that stays clear of the text.
 
 ## Apps with a login
 

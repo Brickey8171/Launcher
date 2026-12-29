@@ -55,13 +55,18 @@ kbd{font:inherit;font-weight:700}
 /* Windows at the side are smaller. The title shrinks around the same point as its window. */
 .name{scale:var(--k,1);transform-origin:var(--o,50%) calc(100% + 14px + var(--h)/2)}
 .app.full .slot{scale:none}          /* a scaled parent would trap the full-window app inside it */
-.win{position:absolute;inset:0;overflow:hidden;border-radius:12px;background:var(--c);transform-origin:0 0;box-shadow:0 2px 0 rgb(0 0 0/.25),0 18px 40px -12px rgb(0 0 0/.45)}
+.win{position:absolute;inset:0;overflow:hidden;border-radius:12px;transform-origin:0 0;box-shadow:0 2px 0 rgb(0 0 0/.25),0 18px 40px -12px rgb(0 0 0/.45)}
 .page{position:absolute;top:0;left:0;width:var(--W);height:var(--H);transform:scale(var(--s));transform-origin:0 0}
 .page iframe,.page picture,.page img{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .page img{object-fit:cover;object-position:top}
 .page picture{transition:opacity .25s}
 .live .page picture{opacity:0;pointer-events:none}
-.blank{position:absolute;inset:0;display:grid;place-items:center;background:var(--tile,color-mix(in srgb,var(--c),#000 28%));transition:opacity .25s}
+.live .win,.app.full .win{background:var(--c)}
+/* The window colour lets the drifting symbols shine through a little; it is solid once the app opens. */
+.blank{--b:var(--tile,color-mix(in srgb,var(--c),#000 28%));position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--b) 72%,transparent);transition:opacity .25s,background-color .3s}
+.app:not(.here) .blank{background:color-mix(in srgb,var(--b) 88%,transparent)}
+.app.full .blank{background:var(--b)}
+.app:not(.full) .page picture{visibility:hidden}   /* only shown while an app is loading */
 .blank .icon{position:static;--i:min(calc(var(--H)*.74),calc(var(--W)*.7));width:var(--i);height:var(--i);border-radius:calc(var(--i)*.22);font-size:calc(var(--i)*.5)}
 .full picture+.blank{opacity:0;pointer-events:none}
 .live .blank{display:none}
@@ -72,19 +77,15 @@ kbd{font:inherit;font-weight:700}
 body.in-app .app:not(.full) .win,body.in-app header,body.in-app .name,body.in-app .about{visibility:hidden}
 body.in-app #row{overflow:hidden}
 
-/* Symbols drifting around the window: right along the top, down the left side,
-   left along the bottom, up the right side. They stay behind everything. */
+/* Symbols drifting about on random paths, behind everything. */
 #sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;color:var(--ink)}
 .list #sky,.in-app #sky{display:none}
 #sky div{position:absolute;inset:0;opacity:0;transition:opacity .5s}
-#sky div.on{opacity:.34}
-#sky span{position:absolute;left:0;top:0;animation:var(--lane) var(--t) linear infinite;animation-delay:calc(var(--t)*var(--p)*-1)}
+#sky div.on{opacity:.4}
+#sky span{position:absolute;left:0;top:0;animation:float var(--t) linear infinite;animation-delay:calc(var(--t)*var(--p)*-1)}
 #sky svg{display:block;width:var(--z);height:var(--z);margin:calc(var(--z)/-2) 0 0 calc(var(--z)/-2);fill:currentColor;fill-rule:evenodd;animation:bob 5s ease-in-out infinite alternate;animation-delay:calc(var(--p)*-9s)}
 @keyframes bob{from{transform:translateY(-7px) rotate(-11deg)}to{transform:translateY(7px) rotate(11deg)}}
-@keyframes top{0%{transform:translate(var(--a),var(--y));opacity:0}12%,88%{opacity:1}100%{transform:translate(calc(100vw + 40px),var(--y));opacity:0}}
-@keyframes bottom{0%{transform:translate(calc(100vw + 40px),var(--y));opacity:0}12%,88%{opacity:1}100%{transform:translate(var(--a),var(--y));opacity:0}}
-@keyframes left{0%{transform:translate(var(--x),0);opacity:0}12%,88%{opacity:1}100%{transform:translate(var(--x),100vh);opacity:0}}
-@keyframes right{0%{transform:translate(var(--x),100vh);opacity:0}12%,88%{opacity:1}100%{transform:translate(var(--x),0);opacity:0}}
+@keyframes float{0%{transform:translate(var(--x),var(--y));opacity:0}14%,86%{opacity:1}100%{transform:translate(var(--x2),var(--y2));opacity:0}}
 
 /* Switch between windows and list */
 .view{display:flex;align-self:center;border-radius:9px;background:color-mix(in srgb,var(--ink),transparent 86%);padding:3px;gap:2px}
@@ -213,7 +214,7 @@ body:not(.touch).app-on.peek nav,body:not(.touch).app-on nav:has(:focus-visible)
 .touch.in-app #hint.on{display:block;position:fixed;z-index:7;left:calc(26px + env(safe-area-inset-left,0px));top:70%;margin:18px 0 0;max-width:min(270px,70vw);padding:9px 14px;border-radius:9px;background:#141824;color:#fff;font-size:15px;pointer-events:none}
 @media (max-width:700px){.view button{padding:0 11px}.view span{display:none}.about{height:166px;width:calc((100vw + var(--w))/2 - 16px)}.acts button:not([hidden])+a{display:none}#all span,nav .end{display:none}#list{flex:1;min-width:0;justify-content:safe center}#list button{flex:0 1 42px;min-width:34px}nav{padding-inline:8px}}
 @media (max-height:520px){.name{height:36px;margin-bottom:8px;font-size:24px}.about{height:58px}.about .net,.about p{display:none}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#sky span{animation:var(--lane) var(--t) linear infinite paused!important;animation-delay:calc(var(--t)*var(--p)*-1)!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#sky span{animation:float var(--t) linear infinite paused!important;animation-delay:calc(var(--t)*var(--p)*-1)!important}}
 </style>
 </head>
 <body>
@@ -276,7 +277,7 @@ body:not(.touch).app-on.peek nav,body:not(.touch).app-on nav:has(:focus-visible)
    or preview (previews/<repo>-wide.webp and previews/<repo>-tall.webp).
    color is the page background, tile the colour behind the big icon (icons/big-<repo>.webp).
    offline: the app has a service worker, so it can be saved for offline.
-   float: the symbols drifting around the window, from SYMBOLS below.
+   float: the symbols drifting about behind the window, from SYMBOLS below.
    about is the English description, de the German one.
    tab: opens in a tab of its own, for apps with a login that refuses to run inside another page.
    ------------------------------------------------------------------ */
@@ -687,8 +688,25 @@ const SYMBOLS = {
   cassette:'M3.5 5h17A1.5 1.5 0 0 1 22 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 17.5v-11A1.5 1.5 0 0 1 3.5 5zM8 9.5a2.5 2.5 0 1 0 .01 0zM16 9.5a2.5 2.5 0 1 0 .01 0z',
   brick:'M2 5h12v6H2zM16 5h6v6h-6zM2 13h6v6H2zM10 13h12v6H10z'
 };
-/* lane, how far along it starts, seconds for the whole way, size */
-const DRIFT = [['top',.3,64,46], ['bottom',.45,70,54], ['left',.2,58,50], ['right',.7,62,44], ['top',.78,64,34], ['bottom',.92,70,38], ['left',.7,58,36]];
+const random = (a, b) => a + Math.random() * (b - a);
+/* Gives a symbol a new random path that starts in its own part of the screen,
+   so they stay spread out, and that doesn't run through any text. */
+function drift(s, text){
+  const [cx, cy, cw, ch] = s.cell, m = s.size / 2 + 10;
+  let best, least = Infinity;
+  for (let n = 0; n < 40 && least; n++) {
+    const x = cx + random(0, cw), y = cy + random(0, ch), way = random(0, 6.283), far = random(110, 280);
+    const x2 = x + Math.cos(way) * far, y2 = y + Math.sin(way) * far;
+    let hits = 0;
+    for (let i = 0; i <= 12; i++) {
+      const px = x + (x2 - x) * i / 12, py = y + (y2 - y) * i / 12;
+      for (const b of text) if (px > b.left - m && px < b.right + m && py > b.top - m && py < b.bottom + m) hits++;
+    }
+    if (hits < least) { least = hits; best = [x, y, x2, y2]; }
+  }
+  s.style.visibility = least ? 'hidden' : '';
+  ['--x', '--y', '--x2', '--y2'].forEach((k, i) => s.style.setProperty(k, Math.round(best[i]) + 'px'));
+}
 let skyFor = null, skyLater;
 function sky(){                        // waits until the row has settled on an app
   clearTimeout(skyLater);
@@ -698,14 +716,17 @@ function sky(){                        // waits until the row has settled on an 
   skyLater = setTimeout(() => {
     if (!focused || current) return;
     skyFor = focused;
-    const list = (focused.float || 'brick').split(' '), small = innerWidth <= 700;
-    const win = focused.slot.getBoundingClientRect(), title = focused.li.firstChild.getBoundingClientRect(), text = focused.text1.parentElement.getBoundingClientRect();
-    const side = Math.max(18, win.left / 2), px = v => Math.round(v) + 'px';
-    const lanes = { top:{ '--a':px(win.left + win.width * .35), '--y':px(title.top + title.height / 2) }, bottom:{ '--a':px(win.left + win.width * (small ? .7 : .5)), '--y':px(text.top + text.height * .55) },
-                    left:{ '--x':px(side) }, right:{ '--x':px(innerWidth - side) } };
-    const layer = el('div', {}, ...DRIFT.slice(0, small ? 4 : 7).map(([lane, p, t, z], i) => {
-      const s = el('span', { innerHTML:`<svg viewBox="0 0 24 24"><path d="${SYMBOLS[list[(i + (i > 3 ? 2 : 0)) % list.length]]}"/></svg>` });
-      for (const [k, v] of Object.entries({ ...lanes[lane], '--lane':lane, '--p':p, '--t':t + 's', '--z':px(small ? z * .7 : z) })) s.style.setProperty(k, v);
+    const list = (focused.float || 'brick').split(' ').sort(() => Math.random() - .5), W = innerWidth, H = innerHeight;
+    const text = [...document.querySelector('header').children, $('nav'), focused.text1.parentElement, ...apps.map(a => a.li.firstChild)]
+      .map(e => e.getBoundingClientRect()).filter(b => b.width && b.right > 0 && b.left < W);
+    const count = Math.max(10, Math.min(22, W * H / 60000)), cols = Math.max(2, Math.round(Math.sqrt(count * W / H))), rows = Math.ceil(count / cols);
+    const layer = el('div', {}, ...Array.from({ length:cols * rows }, (_, i) => {
+      const s = el('span', { innerHTML:`<svg viewBox="0 0 24 24"><path d="${SYMBOLS[list[i % list.length]]}"/></svg>` });
+      s.cell = [i % cols * W / cols, Math.floor(i / cols) * H / rows, W / cols, H / rows];
+      s.size = random(26, 54) * (W <= 700 ? .7 : 1);
+      for (const [k, v] of Object.entries({ '--p':Math.random().toFixed(3), '--t':random(24, 44).toFixed(1) + 's', '--z':Math.round(s.size) + 'px' })) s.style.setProperty(k, v);
+      s.addEventListener('animationiteration', e => { if (e.target === s) drift(s, text); });   // invisible at that moment
+      drift(s, text);
       return s;
     }));
     [...$('#sky').children].forEach(old => setTimeout(() => old.remove(), 500));
