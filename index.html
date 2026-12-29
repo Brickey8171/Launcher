@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brickey's apps</title>
+<meta name="description" content="All of Brickey8171's web apps in one switcher. Open several at once and flip between them.">
+<meta name="theme-color" content="#1b2130">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Apps">
+<style>
+@font-face{font-family:Bricolage;src:url(font.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
+:root{--wall:#1b2130;--ink:#fff;--bar:56px;--s:.6;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--wall);color:var(--ink);font:400 16px/1.4 Bricolage,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+header{display:flex;align-items:center;gap:16px;padding:calc(14px + var(--safe-t)) 20px 0;flex:none}
+h1{font-size:18px;font-weight:700;margin:0;flex:1}
+.tip{font-size:14px;margin:0;opacity:.8}
+kbd{font:inherit;font-weight:700}
+@media (pointer:coarse),(max-width:700px){.tip{display:none}}
+
+/* The row of windows */
+#row{flex:1;min-height:0;display:flex;align-items:center;gap:clamp(20px,4vw,56px);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;
+  padding-inline:calc((100vw - var(--w,60vw))/2);list-style:none;margin:0}
+#row::-webkit-scrollbar{display:none}
+.app{flex:none;width:var(--w);scroll-snap-align:center;scroll-snap-stop:always}
+.name{display:flex;align-items:center;margin:0 0 14px;height:48px;font-size:clamp(27px,3.2vw,42px);font-weight:800;font-stretch:80%;line-height:1;white-space:nowrap}
+.icon{display:block;width:40px;height:40px;border-radius:10px;flex:none;object-fit:cover;overflow:hidden}
+.letter{display:grid;place-items:center;font-size:22px;font-weight:800;color:#fff;background:#1b2130}
+.about{height:128px;padding-top:14px;transition:opacity .2s}
+.app:not(.here) .about{opacity:0;pointer-events:none}
+.about p{margin:0 0 8px;max-width:86ch;text-wrap:pretty}
+.net{display:flex;align-items:center;gap:7px;font-size:15px;line-height:20px}
+.net svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.net.saved{font-weight:600}
+.about .net{margin-bottom:11px}
+.card .net{grid-area:net;margin-top:12px;color:#b9bbcc;font-size:14.5px}
+.card .net.saved{color:#7fdca4}
+.acts{display:flex;gap:18px;align-items:center}
+.acts .go{background:var(--ink);color:var(--wall);font-weight:700;padding:9px 20px;border-radius:8px;text-decoration:none}
+.acts .plain{padding:9px 0;text-underline-offset:3px;text-decoration:underline}
+
+/* A window. The page inside is always laid out at full size and only scaled,
+   so opening and leaving never reflows or reloads the app. */
+.slot{position:relative;width:var(--w);height:var(--h)}
+.win{position:absolute;inset:0;overflow:hidden;border-radius:12px;background:var(--c);transform-origin:0 0;box-shadow:0 2px 0 rgb(0 0 0/.25),0 18px 40px -12px rgb(0 0 0/.45)}
+.page{position:absolute;top:0;left:0;width:var(--W);height:var(--H);transform:scale(var(--s));transform-origin:0 0}
+.page iframe,.page picture,.page img{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.page img{object-fit:cover;object-position:top}
+.page picture{transition:opacity .25s}
+.live .page picture{opacity:0;pointer-events:none}
+.blank{position:absolute;inset:0;display:grid;place-items:center;background:var(--tile,color-mix(in srgb,var(--c),#000 28%));transition:opacity .25s}
+.blank .icon{position:static;--i:min(calc(var(--H)*.74),calc(var(--W)*.7));width:var(--i);height:var(--i);border-radius:calc(var(--i)*.22);font-size:calc(var(--i)*.5)}
+.full picture+.blank{opacity:0;pointer-events:none}
+.live .blank{display:none}
+.hit{position:absolute;inset:0;z-index:2;border-radius:12px}
+.app.full .win{position:fixed;inset:0 auto auto 0;width:var(--W);height:var(--H);margin-top:var(--safe-t);z-index:5;border-radius:0;box-shadow:none}
+.app.full .page{transform:none}
+.app.full .hit{display:none}
+body.in-app .app:not(.full) .win,body.in-app header,body.in-app .name,body.in-app .about{visibility:hidden}
+body.in-app #row{overflow:hidden}
+
+/* Switch between windows and list */
+.view{display:flex;align-self:center;border-radius:9px;background:color-mix(in srgb,var(--ink),transparent 86%);padding:3px;gap:2px}
+.view button{display:flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:7px;font-size:15px;font-weight:600}
+.view svg{width:17px;height:17px;display:block}
+.view [aria-pressed=true]{background:var(--ink);color:var(--wall)}
+
+/* List mode */
+main{flex:1;min-height:0;position:relative;display:flex}
+#grid{display:none;position:absolute;inset:0;overflow-y:auto;color:#eeeef5;padding:18px 20px 28px}
+.list #grid{display:block}
+.list #row,.list .about{visibility:hidden}
+.list .app.full .win{visibility:visible}
+body.in-app #grid{visibility:hidden}
+#grid>*{max-width:1120px;margin-inline:auto}
+.tools{display:flex;align-items:center;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tools button,.tools select{height:42px;border-radius:10px;border:1px solid transparent;font:600 16px Bricolage,system-ui,sans-serif;color:#b9bbcc;padding:0 14px}
+.tools [aria-pressed=true]{background:#2c2542;border-color:#4a3f6b;color:#cdbdff}
+.tools small{font-size:14px;margin-left:5px;opacity:.85}
+.tools select{margin-left:auto;background:#181a26;border-color:#363a4d;font-weight:400;color:#dcdde8;cursor:pointer}
+#again{background:#181a26;border-color:#363a4d;width:44px;padding:0;display:grid;place-items:center}
+#again svg{width:18px;height:18px}
+#again.busy svg{animation:turn .8s linear infinite}
+@keyframes turn{to{rotate:1turn}}
+#said{font-size:15px;color:#b9bbcc;margin-block:0 14px}
+#said:empty{display:none}
+#cards{list-style:none;padding:0;margin-block:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
+.card{display:grid;grid-template:"icon star" auto "name name" auto "text text" 1fr "net net" auto "foot foot" auto/1fr auto;background:#1b1d2a;border:1px solid #303448;border-radius:18px;padding:20px}
+.card .pic{grid-area:icon;align-self:start;position:relative;width:60px}
+.card .icon{width:60px;height:60px;border-radius:14px}
+.card .letter{font-size:30px;background:#363a4d}
+.card.on .pic::after{content:"";position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:#5fd08a;border:4px solid #1b1d2a}
+.star{grid-area:star;width:44px;height:44px;margin:-8px -8px 0 0;display:grid;place-items:center;color:#a9abbd}
+.star svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.star[aria-pressed=true]{color:#ffd15c}.star[aria-pressed=true] svg{fill:currentColor}
+.card h2{grid-area:name;margin:16px 0 6px;font-size:22px;line-height:1.15;font-weight:700;font-stretch:88%}
+.card h2 b{font-weight:inherit;white-space:nowrap;margin-right:7px}
+.card h2 span{font-size:14px;font-weight:400;font-stretch:100%;color:#a9abbd;white-space:nowrap}
+.card p{grid-area:text;margin:0;color:#c3c5d4;font-size:15.5px;text-wrap:pretty}
+.foot{grid-area:foot;display:flex;align-items:center;gap:16px;border-top:1px solid #303448;margin-top:16px;padding-top:14px}
+.foot .plain{color:#b9bbcc;font-size:15px;text-decoration:underline;text-decoration-color:#565a70;text-underline-offset:3px;padding:8px 0}
+.foot .open{margin-left:auto;background:#2c2542;border:1px solid #4a3f6b;color:#cdbdff;font-weight:700;border-radius:10px;padding:8px 16px;text-decoration:none;white-space:nowrap}
+@media (hover:hover){.foot .open:hover{background:#3a3158}.star:hover{color:#ffd15c}}
+.none{padding:48px 0;text-align:center;color:#b9bbcc}
+@media (max-width:560px){#grid{padding:14px 14px 24px}.tools button{padding:0 11px}.tools select{margin-left:0;flex:1}
+  .card{grid-template:"icon name star" auto "icon text text" auto "icon net net" auto "foot foot foot" auto/60px 1fr auto;column-gap:14px;padding:16px}.card h2{margin:2px 0 4px;font-size:20px}.foot{margin-top:14px;padding-top:12px}}
+
+/* The bar stays put in both modes */
+nav{position:relative;z-index:10;flex:none;height:calc(var(--bar) + var(--safe-b));padding:0 12px var(--safe-b);display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;background:color-mix(in srgb,var(--wall),#000 50%);color:#fff}
+nav :focus-visible{outline-color:#fff;outline-offset:-2px}
+#all{display:flex;align-items:center;gap:9px;height:44px;padding:0 12px;border-radius:9px;font-weight:700;flex:none;margin-right:auto}
+#all svg{width:24px;height:20px;display:block}
+#list{display:flex;gap:2px;margin-right:auto}
+#list button{position:relative;width:44px;height:52px;display:grid;place-items:center;flex:none}
+#list .icon{width:32px;height:32px;border-radius:8px}
+#list .letter{font-size:17px}
+#list button::after{content:"";position:absolute;bottom:2px;left:50%;height:4px;width:0;border-radius:2px;background:#fff;translate:-50% 0;transition:width .2s}
+#list .on::after{width:6px}
+#list .cur::after{width:26px}
+nav .end{width:104px;flex:none}
+@media (max-width:700px){.view button{padding:0 11px}.view span{display:none}.about{height:166px}#all span,nav .end{display:none}#list button{width:42px}nav{padding-inline:8px}}
+@media (max-height:520px){.name{height:36px;margin-bottom:8px;font-size:24px}.about{height:58px}.about .net,.about p{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Brickey's apps</h1>
+  <p class="tip"><kbd>Alt + ↑</kbd> brings you back here from any app</p>
+  <div class="view" role="group" aria-label="View">
+    <button data-view="windows" aria-label="Windows"><svg viewBox="0 0 17 17" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2" width="10" height="13" rx="2"/><rect y="4" width="2" height="9" rx="1"/><rect x="15" y="4" width="2" height="9" rx="1"/></svg><span>Windows</span></button>
+    <button data-view="list" aria-label="List"><svg viewBox="0 0 17 17" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="6.7" height="6.7" rx="1.6"/><rect x="9.3" y="1" width="6.7" height="6.7" rx="1.6"/><rect x="1" y="9.3" width="6.7" height="6.7" rx="1.6"/><rect x="9.3" y="9.3" width="6.7" height="6.7" rx="1.6"/></svg><span>List</span></button>
+  </div>
+  <a id="gh" href="https://github.com/Brickey8171">GitHub</a>
+</header>
+<main>
+<ul id="row" aria-label="Apps"></ul>
+<section id="grid" aria-label="App list">
+  <div class="tools">
+    <button data-tab="all">All apps<small></small></button>
+    <button data-tab="fav">Favorites<small></small></button>
+    <button data-tab="recent">Recent</button>
+    <select id="sort" aria-label="Sort by"><option value="featured">Featured</option><option value="name">Name</option><option value="new">Last updated</option></select>
+    <button id="again" aria-label="Look for new apps" title="Look for new apps"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15.5 9a6.5 6.5 0 1 1-2-4.7"/><path d="M15.8 1.6v3.6h-3.6" stroke-linejoin="round"/></svg></button>
+  </div>
+  <p id="said" role="status"></p>
+  <ul id="cards"></ul>
+</section>
+</main>
+<nav aria-label="App bar">
+  <button id="all" aria-label="All apps"><svg viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><rect y="0" width="9" height="5.5" rx="1.2"/><rect x="11" width="13" height="5.5" rx="1.2"/><rect y="7.25" width="14" height="5.5" rx="1.2"/><rect x="16" y="7.25" width="8" height="5.5" rx="1.2"/><rect y="14.5" width="9" height="5.5" rx="1.2"/><rect x="11" y="14.5" width="13" height="5.5" rx="1.2"/></svg><span>All apps</span></button>
+  <div id="list"></div>
+  <div class="end"></div>
+</nav>
+
+<script>
+/* ------------------------------------------------------------------
+   Your apps. New public repos with GitHub Pages switched on show up by
+   themselves; add an entry here only to give one a nicer name, colour
+   or preview (previews/<repo>-wide.webp and previews/<repo>-tall.webp).
+   color is the page background, tile the colour behind the big icon (icons/big-<repo>.webp).
+   offline: the app has a service worker; the files listed are ones it can't start without.
+   ------------------------------------------------------------------ */
+const APPS = [
+  { repo:'TT-Wrapped',  name:'TT-Wrapped',          color:'#9ad0f7', tile:'#70b1d4', icon:'@icons/apple-touch-icon.png', kind:'Entertainment', updated:'2026-12-26', offline:['js/app.js', 'css/style.css'], about:'Turns your TikTok data export into a year in review, card by card.' },
+  { repo:'Emberwing',   name:'Emberwing',           color:'#c7371f', tile:'#8f2415', icon:'@icons/apple-touch-icon.png', kind:'Game', updated:'2026-12-19', offline:['assets/menu_bg.webp', 'assets/dragon_moss.webp', 'assets/wind.webp'], about:'Dive the hills, ride the slopes and chase the sunset on a small dragon.' },
+  { repo:'Convertly',   name:'Convertly',           color:'#ff8a57', tile:'#c9572e', icon:'icons/convertly.svg',         kind:'Utilities', updated:'2026-12-18', about:'Converts images, audio, video, documents and spreadsheets.' },
+  { repo:'Lebenslauf',  name:'Lebenslauf-Ersteller',color:'#d3dfea', tile:'#142f48', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-27', offline:[], about:'Makes a CV and a matching cover letter, then saves them as PDF.' },
+  { repo:'Kochen',      name:'Kochbudget',          color:'#f5c84b', tile:'#693c27', icon:'@icons/apple-touch-icon.png', kind:'Lifestyle', updated:'2026-11-24', offline:[], about:'Plans a week of dinners and the shopping list, with Austrian supermarket prices.' },
+  { repo:'Kiln',        name:'Kiln',                color:'#2b579a', tile:'#193e74', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-23', offline:[], about:'A word processor that opens and saves Word files and works offline.' },
+  { repo:'B-sel-Music', name:"Brösel's Gramophone", color:'#3b7035', tile:'#4e7f3c', icon:'icons/gramophone.svg',        kind:'Music', updated:'2026-11-01', about:'A pixel hedgehog plays an endless tune, even while you use other apps.' }
+].map((a, i) => ({ ...a, preview:true, place:i }));
+
+const HIDE = [];                       // repo names to leave out, e.g. ['Kiln']
+const host = location.hostname.match(/^([\w-]+)\.github\.io$/i);
+const USER = host ? host[1] : 'Brickey8171';
+const BASE = host || location.hostname === 'localhost' ? location.origin + '/' : 'https://' + USER.toLowerCase() + '.github.io/';
+
+const $ = s => document.querySelector(s);
+const row = $('#row'), list = $('#list'), root = document.documentElement;
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+                set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+
+let apps = [], current = null, focused = null;
+
+/* ---------- colour ---------- */
+const rgb = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16));
+const lum = c => { const f = c.map(v => (v/=255) <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4); return .2126*f[0] + .7152*f[1] + .0722*f[2]; };
+const DARK = [20,24,36];
+const inkFor = c => 1.05/(lum(c)+.05) >= (lum(c)+.05)/(lum(DARK)+.05) ? '#ffffff' : '#141824';
+function paint(c){
+  root.style.setProperty('--wall', `rgb(${c.map(Math.round)})`);
+  root.style.setProperty('--ink', inkFor(c));
+}
+function hex(v){                       // any CSS colour to #rrggbb, or null
+  const x = document.createElement('canvas').getContext('2d');
+  x.fillStyle = '#010203'; x.fillStyle = v || ''; 
+  return /^#[0-9a-f]{6}$/i.test(x.fillStyle) && x.fillStyle !== '#010203' ? x.fillStyle : null;
+}
+
+/* ---------- building ---------- */
+function iconFor(app, big){
+  const letter = () => el('span', { className:'icon letter', textContent:app.name[0].toUpperCase() });
+  if (!app.icon) return letter();
+  const img = el('img', { className:'icon', alt:'', src: big || app.icon.replace(/^@/, BASE + app.repo + '/') });
+  img.onerror = () => img.replaceWith(letter());
+  return img;
+}
+function add(app){
+  app.url = BASE + app.repo + '/';
+  const li = app.li = el('li', { className:'app' });
+  li.style.setProperty('--c', app.color);
+  if (app.tile) li.style.setProperty('--tile', app.tile);
+  const page = app.page = el('div', { className:'page' });
+  page.inert = true;
+  if (app.preview) {
+    const pic = el('picture', {}, el('source', { media:'(max-aspect-ratio:1/1)', srcset:`previews/${app.repo}-tall.webp` }),
+                                  el('img', { alt:'', src:`previews/${app.repo}-wide.webp` }));
+    page.append(pic);
+  }
+  page.append(el('div', { className:'blank' }, iconFor(app, app.preview && `icons/big-${app.repo}.webp`)));   // covers the preview until the app opens
+  const link = (cls, text) => { const a = el('a', { className:cls, href:'#' + app.repo, textContent:text }); return a; };
+  const hit = link('hit', ''); hit.tabIndex = -1; hit.setAttribute('aria-hidden', 'true');
+  app.win = el('div', { className:'win' }, page, hit);
+  app.slot = el('div', { className:'slot' }, app.win);
+  app.go = link('go', 'Open');
+  app.go.setAttribute('aria-label', 'Open ' + app.name);
+  app.quit = el('button', { className:'plain', textContent:'Close', hidden:true, onclick:() => { quit(app); app.go.focus(); } });
+  app.quit.setAttribute('aria-label', 'Close ' + app.name);
+  li.append(el('h2', { className:'name', textContent:app.name }), app.slot,
+    el('div', { className:'about' }, el('p', { textContent:app.about }), net(app),
+      el('div', { className:'acts' }, app.go, app.quit,
+        el('a', { className:'plain', href:app.url, target:'_blank', rel:'noopener', textContent:'New tab' }))));
+  li.addEventListener('focusin', () => { if (!current && focused !== app) reveal(app); });
+  row.append(li);
+  app.btn = el('button', { title:app.name, onclick:() => go(app) }, iconFor(app));
+  app.btn.setAttribute('aria-label', app.name);
+  list.append(app.btn);
+  app.place ??= 100 + apps.length;
+  makeCard(app);
+  apps.push(app);
+  check(app);
+}
+function remove(app){
+  if (app === current || app.frame) return;
+  app.li.remove(); app.btn.remove(); apps = apps.filter(a => a !== app); onScroll(); fill();
+}
+
+/* ---------- offline ---------- */
+/* An app is saved when its service worker is installed and its page (plus the
+   files it can't start without) is really in this browser's storage. */
+const NET = { saved:'<circle cx="9" cy="9" r="7.5"/><path d="m5.8 9.3 2.2 2.2 4.3-4.7"/>', can:'<path d="M9 2v9M5.5 7.8 9 11.3l3.5-3.5M2.5 15.5h13"/>', no:'<path d="M1.5 6.8a11 11 0 0 1 15 0M4.3 10a7 7 0 0 1 9.4 0"/><circle cx="9" cy="13.8" r=".8"/>' };
+const canLook = 'serviceWorker' in navigator && 'caches' in self && location.href.startsWith(BASE);
+function net(app){
+  const n = el('div', { className:'net' });
+  (app.nets ??= []).push(n);
+  return n;
+}
+async function savedState(app){
+  if (!canLook) return app.offline ? 'can' : 'no';
+  try {
+    const reg = await navigator.serviceWorker.getRegistration(app.url);
+    const own = reg?.scope === app.url ? reg : null;
+    if (!own) return app.offline ? 'can' : 'no';
+    const has = async f => !!await caches.match(app.url + f, { ignoreSearch:true });
+    const page = await has('') || await has('index.html');
+    return own.active && page && (await Promise.all((app.offline || []).map(has))).every(Boolean) ? 'saved' : 'can';
+  } catch { return app.offline ? 'can' : 'no'; }
+}
+async function check(app){
+  const state = app.state = await savedState(app), online = navigator.onLine;
+  const text = state === 'saved' ? 'Saved for offline' : state === 'no' ? 'Needs internet'
+    : !canLook ? 'Works offline' : online ? 'Works offline once opened' : 'Not saved yet, needs internet';
+  for (const n of app.nets) {
+    if (n.textContent === text) continue;
+    n.className = 'net ' + state;
+    n.innerHTML = `<svg viewBox="0 0 18 18" aria-hidden="true">${NET[state]}</svg>`;
+    n.append(text);
+  }
+}
+const checkAll = () => { apps.forEach(check); keep(); };
+/* Keep the switcher's own files saved too, in case another app cleared them. */
+async function keep(){
+  if (!canLook || !navigator.onLine) return;
+  try {
+    const box = await caches.open('switcher'), here = new URL('./', location.href).href;
+    const want = [here, here + 'font.woff2', ...[...document.images].map(i => i.currentSrc || i.src)].filter(u => u.startsWith(BASE));
+    for (const u of new Set(want)) if (!await box.match(u)) await box.add(u);
+  } catch {}
+}
+addEventListener('online', checkAll);
+addEventListener('offline', checkAll);
+document.addEventListener('visibilitychange', () => document.hidden || checkAll());
+
+/* ---------- list mode ---------- */
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.5 1.2 6.4L12 17.3l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
+let view = store.get('switcher-view') === 'list' ? 'list' : 'windows', tab = 'all';
+let favs = store.get('switcher-favs') || [];
+const listed = () => view === 'list';
+function makeCard(app){
+  app.star = el('button', { className:'star', innerHTML:STAR, onclick:() => {
+    favs = favs.includes(app.repo) ? favs.filter(f => f !== app.repo) : [...favs, app.repo];
+    store.set('switcher-favs', favs); fill();
+    if (!app.card.isConnected) $('[data-tab=fav]').focus();
+  } });
+  app.star.setAttribute('aria-label', app.name + ' as favorite');
+  app.open = el('a', { className:'open', href:'#' + app.repo });
+  app.shut = el('button', { className:'plain', textContent:'Close', onclick:() => { quit(app); app.open.focus(); } });
+  app.shut.setAttribute('aria-label', 'Close ' + app.name);
+  app.card = el('li', { className:'card' }, el('div', { className:'pic' }, iconFor(app)), app.star,
+    el('h2', {}, el('b', { textContent:app.name }), ' ', ...(app.kind ? [el('span', { textContent:app.kind })] : [])),
+    el('p', { textContent:app.about }), net(app),
+    el('div', { className:'foot' }, el('a', { className:'plain', href:`https://github.com/${USER}/${app.repo}`, target:'_blank', rel:'noopener', textContent:'Source' }), app.shut, app.open));
+}
+function fill(){
+  const recent = store.get('switcher-recent') || [], when = a => recent.indexOf(a.repo);
+  const has = a => tab === 'all' || (tab === 'fav' ? favs.includes(a.repo) : when(a) >= 0);
+  const by = { featured:(a, b) => a.place - b.place, name:(a, b) => a.name.localeCompare(b.name), new:(a, b) => (b.updated || '').localeCompare(a.updated || '') };
+  const shown = apps.filter(has).sort(tab === 'recent' ? (a, b) => when(a) - when(b) : by[$('#sort').value]);
+  const focus = document.activeElement;
+  $('#cards').replaceChildren(...shown.map(a => a.card));
+  if (focus?.isConnected && focus !== document.activeElement) focus.focus({ preventScroll:true });
+  if (!shown.length) $('#cards').append(el('li', { className:'none', textContent: tab === 'fav' ? 'Tap the star on an app to keep it here.' : 'Apps you open show up here.' }));
+  $('#cards').style.gridTemplateColumns = shown.length ? '' : '1fr';
+  $('[data-tab=all] small').textContent = apps.length;
+  $('[data-tab=fav] small').textContent = apps.filter(a => favs.includes(a.repo)).length;
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === tab));
+  $('#sort').hidden = tab === 'recent'; $('#again').style.marginLeft = tab === 'recent' ? 'auto' : '';
+  apps.forEach(a => a.star.setAttribute('aria-pressed', favs.includes(a.repo)));
+}
+function look(v){
+  view = v; store.set('switcher-view', v);
+  document.body.classList.toggle('list', listed());
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
+  onScroll();
+}
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => look(b.dataset.view));
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; fill(); });
+$('#sort').onchange = () => { store.set('switcher-sort', $('#sort').value); fill(); };
+$('#sort').value = store.get('switcher-sort') || 'featured';
+if (!$('#sort').value) $('#sort').value = 'featured';
+$('#again').onclick = async () => {
+  const before = apps.length;
+  $('#again').classList.add('busy'); $('#said').textContent = '';
+  const ok = await discover(true), n = apps.length - before;
+  $('#again').classList.remove('busy');
+  $('#said').textContent = !ok ? "GitHub can't be reached right now, so this is the saved list." : n > 0 ? `Added ${n} new ${n > 1 ? 'apps' : 'app'}.` : 'The list is up to date.';
+  setTimeout(() => $('#said').textContent = '', 5000);
+};
+
+/* ---------- layout and wallpaper ---------- */
+function size(){
+  const cs = getComputedStyle($('nav')), W = innerWidth;
+  const H = innerHeight - $('nav').offsetHeight - (parseFloat(getComputedStyle($('header')).paddingTop) - 14);
+  const low = innerHeight <= 520;
+  const room = row.clientHeight - (low ? 44 + 58 : 62 + (W > 700 ? 148 : 176));
+  const s = Math.max(.2, Math.min(room / H, (W > 700 ? .66 : .76)));
+  for (const [k,v] of Object.entries({ '--W':W+'px', '--H':H+'px', '--s':s, '--w':W*s+'px', '--h':H*s+'px' })) root.style.setProperty(k, v);
+}
+const step = () => apps.length > 1 ? apps[1].li.offsetLeft - apps[0].li.offsetLeft : 1;
+function onScroll(){
+  if (current || !apps.length) return;
+  const at = Math.max(0, Math.min(apps.length - 1, row.scrollLeft / step()));
+  const i = Math.floor(at), t = at - i;
+  const a = rgb(apps[i].color), b = rgb((apps[i+1] || apps[i]).color);
+  paint(listed() ? [15, 17, 26] : a.map((v, k) => v + (b[k] - v) * t));
+  const near = apps[Math.round(at)];
+  if (near !== focused) { focused = near; apps.forEach(x => x.li.classList.toggle('here', x === near)); }
+}
+function reveal(app, jump){
+  row.scrollTo({ left: apps.indexOf(app) * step(), behavior: jump || calm.matches ? 'instant' : 'smooth' });
+}
+
+/* ---------- running apps ---------- */
+function start(app){
+  if (app.frame) return;
+  const f = app.frame = el('iframe', { title:app.name, allowFullscreen:true,
+    allow:'autoplay; fullscreen; clipboard-read; clipboard-write; microphone; camera; gamepad; web-share; screen-wake-lock; accelerometer; gyroscope' });
+  app.page.prepend(f);
+  fresh(app).then(() => {
+    f.onload = () => { app.li.classList.add('live'); wire(app); };
+    f.src = app.url;
+    setTimeout(() => app.frame === f && enlist(app), 3000);
+    for (const s of [2, 5, 10, 20, 40]) setTimeout(() => app.frame === f && check(app), s * 1000);
+  });
+  app.quit.hidden = false;
+}
+/* If the browser lost an app's saved files, its service worker won't fetch them
+   again by itself. Removing it first makes the app save itself anew on opening. */
+async function fresh(app){
+  if (!canLook || !navigator.onLine || await savedState(app) !== 'can') return;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration(app.url);
+    if (reg?.scope === app.url && reg.active) await reg.unregister();
+  } catch {}
+}
+/* Some apps don't save themselves while they run inside another page (Emberwing). */
+async function enlist(app){
+  if (!canLook || !app.offline) return;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration(app.url);
+    if (reg?.scope !== app.url) await navigator.serviceWorker.register(app.url + 'sw.js', { scope:app.url });
+  } catch {}
+}
+/* Same address, so the switcher can reach into the app: tell it when it is in
+   the background (games pause), catch Alt+Up, and open outside links in a tab. */
+function wire(app){
+  try {
+    const d = app.frame.contentDocument, w = app.frame.contentWindow;
+    if (!d || d.wired) return;
+    d.wired = true;
+    const away = () => app !== current || document.hidden;
+    Object.defineProperty(d, 'hidden', { configurable:true, get:away });
+    Object.defineProperty(d, 'visibilityState', { configurable:true, get:() => away() ? 'hidden' : 'visible' });
+    w.addEventListener('keydown', keys, true);
+    d.addEventListener('click', e => {
+      const a = e.target.closest?.('a[href]');
+      if (a && !a.target && /^https?:$/.test(a.protocol) && a.origin !== w.location.origin) a.target = '_blank';
+    }, true);
+    if (app === current) w.focus(); else tell(app);
+  } catch {}
+}
+const tell = app => { try { const d = app.frame.contentDocument; d.dispatchEvent(new d.defaultView.Event('visibilitychange', { bubbles:true })); } catch {} };
+function quit(app){
+  app.frame?.remove(); app.frame = null;
+  app.li.classList.remove('live'); app.quit.hidden = true; marks();
+}
+function marks(){
+  for (const a of apps) {
+    a.btn.classList.toggle('on', !!a.frame);
+    a.btn.classList.toggle('cur', a === current);
+    a.btn.toggleAttribute('aria-current', a === current);
+    a.go.textContent = a.frame ? 'Go back in' : 'Open';
+    a.open.textContent = a.frame ? 'Go back' : 'Open app';
+    a.open.setAttribute('aria-label', a.open.textContent + ': ' + a.name);
+    a.shut.hidden = !a.frame;
+    a.card.classList.toggle('on', !!a.frame);
+  }
+}
+
+/* ---------- opening and leaving ---------- */
+function zoom(app){                    // keyframes between the card and the full window
+  const r = (listed() ? app.card : app.slot).getBoundingClientRect(), o = app.win.getBoundingClientRect(), s = r.width / o.width;
+  return [{ transform:`translate(${r.left - o.left}px,${r.top - o.top}px) scale(${s})`, clipPath:`inset(0 0 ${Math.max(0, o.height - r.height / s)}px 0 round ${(listed() ? 18 : 12) / s}px)` },
+          { transform:'none', clipPath:'inset(0 0 0px 0 round 0px)' }];
+}
+let moving = null;
+function show(app){
+  if (app === current) return;
+  moving?.finish();
+  const before = current;
+  if (!before) { reveal(app, true); if (!app.card.isConnected) { tab = 'all'; fill(); } }
+  start(app);
+  current = app;
+  app.li.classList.add('full'); app.page.inert = false;
+  if (before || !listed() || calm.matches) paint(rgb(app.color));
+  document.title = app.name;
+  store.set('switcher-recent', [app.repo, ...(store.get('switcher-recent') || []).filter(r => r !== app.repo)]);
+  marks();
+  const done = () => { moving = null; if (current === app) { paint(rgb(app.color)); document.body.classList.add('in-app'); try { app.frame.contentWindow.focus(); } catch {} } };
+  if (before) { before.li.classList.remove('full'); before.page.inert = true; tell(before); reveal(app, true); done(); }
+  else if (calm.matches) done();
+  else { moving = app.win.animate(zoom(app), { duration:320, easing:'cubic-bezier(.2,.8,.2,1)' }); moving.onfinish = done; }
+  tell(app);
+}
+function leave(){
+  if (!current) return;
+  moving?.finish();
+  const app = current; current = null;
+  document.body.classList.remove('in-app');
+  document.title = "Brickey's apps";
+  app.page.inert = true;
+  tell(app); checkAll();
+  if (listed()) { fill(); if (!app.card.isConnected) { tab = 'all'; fill(); } app.card.scrollIntoView({ block:'nearest' }); }
+  marks(); reveal(app, true); onScroll();
+  const done = () => { moving = null; app.li.classList.remove('full'); };
+  if (calm.matches) done();
+  else { moving = app.win.animate(zoom(app).reverse(), { duration:280, easing:'cubic-bezier(.3,0,.1,1)' }); moving.onfinish = done; }
+  (listed() ? app.open : app.go).focus({ preventScroll:true });
+}
+/* The address decides what is open, so the browser's back button and links like /#Kiln work. */
+const go = app => { location.hash = app ? app.repo : ''; };
+function route(){
+  const want = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+  const app = apps.find(a => a.repo.toLowerCase() === want);
+  app ? show(app) : leave();
+}
+function keys(e){
+  if (e.altKey && !e.ctrlKey && !e.shiftKey && e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); go(null); }
+}
+addEventListener('keydown', e => {
+  keys(e);
+  if (current || listed() || e.altKey || e.ctrlKey || e.metaKey) return;
+  const d = { ArrowRight:1, ArrowLeft:-1 }[e.key];
+  if (d) {
+    e.preventDefault();
+    const next = apps[apps.indexOf(focused) + d];
+    if (next) { reveal(next); next.go.focus({ preventScroll:true }); }
+  }
+});
+$('#all').onclick = () => go(null);
+row.addEventListener('scroll', onScroll, { passive:true });
+row.addEventListener('wheel', e => {   // a plain mouse wheel moves through the row too
+  if (current || Math.abs(e.deltaX) > Math.abs(e.deltaY) || Math.abs(e.deltaY) < 40) return;
+  e.preventDefault();
+  if (row.busy) return;
+  row.busy = true; setTimeout(() => row.busy = false, 260);
+  const next = apps[apps.indexOf(focused) + Math.sign(e.deltaY)];
+  if (next) reveal(next);
+}, { passive:false });
+row.addEventListener('click', e => {   // clicking a neighbour brings it to the middle first
+  if (!e.target.classList.contains('hit')) return;
+  const app = apps.find(a => a.li.contains(e.target));
+  if (app !== focused) { e.preventDefault(); reveal(app); }
+});
+addEventListener('hashchange', route);
+addEventListener('resize', () => { const f = current || focused; size(); if (f) reveal(f, true); });
+
+/* ---------- finding new apps on GitHub ---------- */
+const PALETTE = ['#7a4fb5', '#1f8a86', '#d9477a', '#8fbf3f', '#5b6b80'];
+async function describe(repo, i){
+  const app = { repo:repo.name, name:repo.name.replace(/[-_]+/g, ' '), color:PALETTE[i % PALETTE.length], about:repo.description || '', updated:repo.updated };
+  try {
+    const url = BASE + repo.name + '/', res = await fetch(url);
+    if (!res.ok) return null;
+    const html = await res.text(), d = new DOMParser().parseFromString(html, 'text/html');
+    if (/serviceWorker\s*\.\s*register/.test(html) || (await fetch(url + 'sw.js', { method:'HEAD' })).ok) app.offline = [];
+    const meta = n => d.querySelector(`meta[name="${n}"]`)?.content;
+    app.name = meta('apple-mobile-web-app-title') || d.title.split(/\s[–—|·-]\s/)[0].trim() || app.name;
+    app.about ||= meta('description') || '';
+    app.color = hex(meta('theme-color')) || app.color;
+    const icon = d.querySelector('link[rel="apple-touch-icon"]') || d.querySelector('link[rel~="icon"]');
+    if (icon) app.icon = new URL(icon.getAttribute('href'), url).href;
+  } catch {}
+  return app;
+}
+async function discover(now){
+  let ok = true, seen = store.get('switcher-repos');
+  if (now || !seen?.repos?.[0]?.updated || Date.now() - seen.at > 36e5) {
+    try {
+      const res = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=pushed`);
+      if (!res.ok) throw 0;
+      seen = { at:Date.now(), repos:(await res.json()).filter(r => r.has_pages).map(r => ({ name:r.name, description:r.description, updated:r.pushed_at || '1970' })) };
+      store.set('switcher-repos', seen);
+    } catch { if (!seen) return false; ok = false; }   // offline or rate limited: keep the last list
+  }
+  const own = location.pathname.split('/')[1].toLowerCase();
+  const skip = [USER + '.github.io', own, ...HIDE].map(s => s.toLowerCase());
+  const live = seen.repos.filter(r => !skip.includes(r.name.toLowerCase()));
+  for (const a of [...apps]) if (!live.some(r => r.name === a.repo)) remove(a);
+  const fresh = live.filter(r => !apps.some(a => a.repo === r.name));
+  for (const a of apps) a.updated = live.find(r => r.name === a.repo)?.updated || a.updated;
+  for (const app of await Promise.all(fresh.map(describe))) if (app && !apps.some(a => a.repo === app.repo)) add(app);
+  onScroll(); marks(); fill(); checkAll();
+  return ok;
+}
+
+/* ---------- go ---------- */
+const recent = store.get('switcher-recent') || [];
+const rank = a => { const i = recent.indexOf(a.repo); return i < 0 ? 99 : i; };
+APPS.filter(a => !HIDE.includes(a.repo)).sort((a, b) => rank(a) - rank(b)).forEach(add);
+$('#gh').href = 'https://github.com/' + USER;
+size(); look(view); marks(); fill(); route();
+discover().then(route);
+if (canLook) { navigator.serviceWorker.register('sw.js').catch(() => {}); addEventListener('load', () => setTimeout(keep, 1500)); }
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Brickey's apps
+
+**Open it: <https://brickey8171.github.io/Launcher/>**
+
+An app switcher for everything on [Brickey8171's GitHub Pages](https://brickey8171.github.io/). Open several apps at once and flip between them; each one stays exactly where you left it.
+
+- **Bar at the bottom:** tap an icon to open or switch to an app. A dot means it is running.
+- **Alt + ↑**, the browser's back button or "All apps" returns to the overview.
+- **Windows or List:** the switch at the top changes between big app windows and a card list with favorites, recent apps and sorting. Your choice is remembered.
+- **Offline:** each app shows whether it works offline and whether this browser has saved it already. Opening an app once saves it. The switcher itself also opens offline after the first visit (`sw.js`).
+- **Direct links:** `https://brickey8171.github.io/Launcher/#Kiln` opens Kiln straight away.
+- **New apps appear by themselves:** any public repo with GitHub Pages switched on is added within an hour, using the page's own title, description, colour and icon.
+
+## Publish
+
+In Settings, Pages, choose "Deploy from a branch", `main`, `/ (root)`. Every push to `main` updates the site.
+
+## Change an app's name, category, colour or preview
+
+Edit the `APPS` list near the top of the script in `index.html`. The big icons are `icons/big-<repo>.webp`. The pictures shown while an app opens are `previews/<repo>-wide.webp` (1920×1200) and `previews/<repo>-tall.webp` (portrait). Put a repo name in `HIDE` to leave it out.
