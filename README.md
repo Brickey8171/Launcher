@@ -4,7 +4,7 @@
 
 An app switcher for everything on [Brickey8171's GitHub Pages](https://brickey8171.github.io/). Open several apps at once and flip between them; each one stays exactly where you left it.
 
-- **Bar at the bottom:** tap an icon to open or switch to an app. A dot means it is running. On phones and tablets an open app fills the screen: swipe in from the left edge, or tap the small handle there, to bring the bar out.
+- **Bar at the bottom:** holds the apps that are running, in the order you opened them. Tap an icon to switch. On phones and tablets an open app fills the screen: swipe in from the left edge, or tap the small handle there, to bring the bar out.
 - **Alt + ↑**, the browser's back button or "All apps" returns to the overview.
 - **Windows or List:** the switch at the top changes between big app windows and a card list with favorites, recent apps and sorting. Your choice is remembered.
 - **Offline:** each app shows whether it works offline and whether this browser has saved it already. Opening an app once saves it. The switcher itself also opens offline after the first visit (`sw.js`).

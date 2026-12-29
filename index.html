@@ -135,9 +135,10 @@ nav :focus-visible{outline-color:#fff;outline-offset:-2px}
 #list .icon{width:32px;height:32px;border-radius:8px}
 #list .letter{font-size:17px}
 #list button::after{content:"";position:absolute;bottom:2px;left:50%;height:4px;width:0;border-radius:2px;background:#fff;translate:-50% 0;transition:width .2s}
-#list .on::after{width:6px}
 #list .cur::after{width:26px}
 nav .end{width:104px;flex:none}
+#empty{margin:0 auto 0 0;font-size:15px;opacity:.8;white-space:nowrap}
+#list:empty{display:none}#list:not(:empty)+#empty{display:none}
 /* Phones and tablets: an open app gets the whole screen and the bar becomes a
    drawer on the left. main keeps the bar's space so the cards don't jump. */
 #probe{position:fixed;visibility:hidden;pointer-events:none;padding:var(--safe-t) 0 var(--safe-b)}
@@ -151,7 +152,6 @@ nav .end{width:104px;flex:none}
 .touch.app-on #list{flex:0 1 auto;min-height:0;flex-direction:column;margin:0;gap:0}
 .touch.app-on #list button{width:64px;min-width:64px;flex:0 1 46px;min-height:36px;height:46px}
 .touch.app-on #list button::after{left:1px;bottom:auto;top:50%;translate:0 -50%;width:4px;height:0;transition:height .2s}
-.touch.app-on #list .on::after{height:6px}
 .touch.app-on #list .cur::after{height:26px}
 .touch.app-on nav .end{display:none}
 .touch.app-on #scrim{display:block;position:fixed;inset:0;z-index:8;background:rgb(0 0 0/.45);opacity:0;pointer-events:none;transition:opacity .22s;touch-action:none}
@@ -196,6 +196,7 @@ nav .end{width:104px;flex:none}
 <nav aria-label="App bar">
   <button id="all" aria-label="All apps"><svg viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><rect y="0" width="9" height="5.5" rx="1.2"/><rect x="11" width="13" height="5.5" rx="1.2"/><rect y="7.25" width="14" height="5.5" rx="1.2"/><rect x="16" y="7.25" width="8" height="5.5" rx="1.2"/><rect y="14.5" width="9" height="5.5" rx="1.2"/><rect x="11" y="14.5" width="13" height="5.5" rx="1.2"/></svg><span>All apps</span></button>
   <div id="list"></div>
+  <p id="empty">Apps you open show up here</p>
   <div class="end"></div>
 </nav>
 
@@ -269,7 +270,6 @@ function used(app){
   store.set('switcher-recent', [app.repo, ...(store.get('switcher-recent') || []).filter(r => r !== app.repo)]);
   if (app.tab) setTimeout(fill);
 }
-function openTab(app){ used(app); drawer(false); window.open(app.url, '_blank', 'noopener'); }
 function add(app){
   app.url = BASE + app.repo + '/';
   const li = app.li = el('li', { className:'app' });
@@ -297,9 +297,8 @@ function add(app){
         app.tab ? '' : el('a', { className:'plain', href:app.url, target:'_blank', rel:'noopener', textContent:'New tab' }))));
   li.addEventListener('focusin', () => { if (!current && focused !== app) reveal(app); });
   row.append(li);
-  app.btn = el('button', { title:app.name, onclick:() => { app.tab ? openTab(app) : app === current ? drawer(false) : go(app); } }, iconFor(app));
+  app.btn = el('button', { title:app.name, onclick:() => { app === current ? drawer(false) : go(app); } }, iconFor(app));
   app.btn.setAttribute('aria-label', app.name);
-  list.append(app.btn);
   app.place ??= 100 + apps.length;
   makeCard(app);
   apps.push(app);
@@ -446,6 +445,7 @@ function reveal(app, jump){
 /* ---------- running apps ---------- */
 function start(app){
   if (app.frame) return;
+  list.append(app.btn);              // the bar holds the running apps, in the order they were opened
   const f = app.frame = el('iframe', { title:app.name, allowFullscreen:true,
     allow:'autoplay; fullscreen; clipboard-read; clipboard-write; microphone; camera; gamepad; web-share; screen-wake-lock; accelerometer; gyroscope' });
   app.page.prepend(f);
@@ -495,12 +495,11 @@ function wire(app){
 }
 const tell = app => { try { const d = app.frame.contentDocument; d.dispatchEvent(new d.defaultView.Event('visibilitychange', { bubbles:true })); } catch {} };
 function quit(app){
-  app.frame?.remove(); app.frame = null;
+  app.frame?.remove(); app.frame = null; app.btn.remove();
   app.li.classList.remove('live'); app.quit.hidden = true; marks();
 }
 function marks(){
   for (const a of apps) {
-    a.btn.classList.toggle('on', !!a.frame);
     a.btn.classList.toggle('cur', a === current);
     a.btn.toggleAttribute('aria-current', a === current);
     a.go.textContent = a.frame ? 'Go back' : a.tab ? 'Open in new tab' : 'Open';
