@@ -141,11 +141,16 @@ nav :focus-visible{outline-color:#fff;outline-offset:-2px}
 nav .end{width:104px;flex:none}
 #empty{margin:0 auto 0 0;font-size:15px;opacity:.8;white-space:nowrap}
 #list:empty{display:none}#list:not(:empty)+#empty{display:none}
-/* Phones and tablets: an open app gets the whole screen and the bar becomes a
-   drawer on the left. main keeps the bar's space so the cards don't jump. */
+/* An open app gets the whole window. main keeps the bar's space meanwhile, so
+   the cards don't jump. On phones and tablets the bar becomes a drawer on the left. */
 #probe{position:fixed;visibility:hidden;pointer-events:none;padding:var(--safe-t) 0 var(--safe-b)}
 #grip,#scrim,#hint{display:none}
-.touch.app-on main{margin-bottom:calc(var(--bar) + var(--safe-b))}
+.app-on main{margin-bottom:calc(var(--bar) + var(--safe-b))}
+/* With a mouse: the bar slides out of the way and returns at the bottom edge. */
+#edge{display:none}
+body:not(.touch).in-app #edge{display:block;position:fixed;z-index:7;inset:auto 0 0;height:2px}
+body:not(.touch).app-on nav{position:fixed;inset:auto 0 0;transform:translateY(100%);transition:transform .25s cubic-bezier(.3,0,.1,1)}
+body:not(.touch).app-on.peek nav,body:not(.touch).app-on nav:has(:focus-visible){transform:none;box-shadow:0 -4px 24px rgb(0 0 0/.3)}
 .touch.app-on nav{position:fixed;inset:0 auto 0 0;height:auto;width:calc(76px + env(safe-area-inset-left,0px));flex-direction:column;justify-content:safe center;gap:4px;overflow:hidden auto;
   padding:calc(8px + var(--safe-t)) 6px calc(8px + var(--safe-b)) calc(6px + env(safe-area-inset-left,0px));transform:translateX(-101%);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 .touch.app-on.drawer nav{transform:none;box-shadow:4px 0 24px rgb(0 0 0/.35)}
@@ -193,6 +198,7 @@ nav .end{width:104px;flex:none}
 </section>
 </main>
 <div id="scrim"></div>
+<div id="edge"></div>
 <button id="grip" aria-label="Show the app bar"></button>
 <p id="hint">Swipe from the left edge to switch apps</p>
 <div id="probe"></div>
@@ -479,8 +485,8 @@ function size(){
   const W = innerWidth;
   const safe = getComputedStyle($('#probe')), top = parseFloat(safe.paddingTop), end = parseFloat(safe.paddingBottom);
   document.body.classList.toggle('touch', touch.matches);
-  // On touch screens the app fills the screen; upright, it only stays clear of the home indicator.
-  const H = innerHeight - top - (touch.matches ? (innerHeight > W ? end : 0) : $('nav').offsetHeight);
+  // An app fills the window; on an upright phone it stays clear of the home indicator.
+  const H = innerHeight - top - (innerHeight > W ? end : 0);
   const low = innerHeight <= 520;
   const room = row.clientHeight - (low ? 44 + 58 : 62 + (W > 700 ? 148 : 176));
   const s = Math.max(.2, Math.min(room / H, (W > 700 ? .66 : .76)));
@@ -543,7 +549,7 @@ function wire(app){
     Object.defineProperty(d, 'hidden', { configurable:true, get:away });
     Object.defineProperty(d, 'visibilityState', { configurable:true, get:() => away() ? 'hidden' : 'visible' });
     w.addEventListener('keydown', keys, true);
-    edge(w);
+    edge(w); floor(w);
     d.addEventListener('click', e => {
       const a = e.target.closest?.('a[href]');
       if (a && !a.target && /^https?:$/.test(a.protocol) && a.origin !== w.location.origin) a.target = '_blank';
@@ -567,6 +573,21 @@ function marks(){
     a.shut.hidden = !a.frame;
     a.card.classList.toggle('on', !!a.frame);
   }
+}
+
+/* ---------- the bar with a mouse ---------- */
+let peeking;
+function peek(ms){                     // show the bar; with a time, let it slide away again after that
+  clearTimeout(peeking);
+  document.body.classList.add('peek');
+  if (ms) peeking = setTimeout(() => document.body.classList.remove('peek'), ms);
+}
+$('#edge').addEventListener('mouseenter', () => peek());
+$('nav').addEventListener('mouseenter', () => peek());
+$('nav').addEventListener('mouseleave', () => peek(350));
+function floor(w){                     // the same bottom edge, seen from inside an app
+  w.addEventListener('mousemove', e => { if (!touch.matches && e.clientY >= w.innerHeight - 4) peek(1500); }, { capture:true, passive:true });
+  w.document.documentElement.addEventListener('mouseleave', e => { if (!touch.matches && e.clientY >= w.innerHeight - 1) peek(1500); });
 }
 
 /* ---------- the drawer on touch screens ---------- */
@@ -622,6 +643,7 @@ function show(app){
   start(app);
   current = app;
   document.body.classList.add('app-on'); drawer(false);
+  if (!before) peek(1800);             // seen once on opening, so it is clear where it went
   app.li.classList.add('full'); app.page.inert = false;
   if (before || !listed() || calm.matches) paint(rgb(app.color));
   document.title = app.name;
@@ -637,7 +659,7 @@ function leave(){
   if (!current) return;
   moving?.finish();
   const app = current; current = null;
-  document.body.classList.remove('in-app', 'app-on'); drawer(false);
+  document.body.classList.remove('in-app', 'app-on', 'peek'); drawer(false);
   document.title = "Brickey's apps";
   app.page.inert = true;
   tell(app); checkAll();
