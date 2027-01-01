@@ -340,6 +340,8 @@ const APPS = [
     de:'Stürz dich die Hügel hinab und jage mit einem kleinen Drachen dem Sonnenuntergang nach.' },
   { repo:'Bloomhaul',   name:'Bloomhaul',           color:'#f58cb0', tile:'#a8325f', icon:'@icon-180.png', kind:'Game', updated:'2027-01-01', offline:true, float:'flower tulip bee coin', about:'Pick flowers, stack them high, sell them and grow your islands.',
     de:'Pflück Blumen, stapel sie hoch, verkauf sie und lass deine Inseln wachsen.' },
+  { repo:'Glimmer-Gang', name:'Glimmer Gang',       color:'#1f7176', tile:'#2a1b3d', icon:'@icons/apple-touch-icon.png', kind:'Game', updated:'2027-01-01', offline:true, float:'lantern spark mushroom flag', about:'Steer a gang of little lanterns, pick your gates and choose your road.',
+    de:'Führ eine Bande kleiner Laternen an, wähl deine Tore und entscheide, wohin der Weg geht.' },
   { repo:'Convertly',   name:'Convertly',           color:'#ff8a57', tile:'#c9572e', icon:'icons/convertly.svg',         kind:'Utilities', updated:'2026-12-18', offline:true, float:'swap file image note', about:'Converts images, audio, video, documents and spreadsheets.',
     de:'Wandelt Bilder, Audio, Videos, Dokumente und Tabellen um.' },
   { repo:'Lebenslauf',  name:'Lebenslauf-Ersteller',color:'#5fd3bc', tile:'#15706b', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-27', offline:true, float:'person file pencil mail', about:'Makes a CV and a matching cover letter, then saves them as PDF.',
@@ -358,7 +360,7 @@ const HIDE = [];                       // repo names to leave out, e.g. ['Kiln']
 const host = location.hostname.match(/^([\w-]+)\.github\.io$/i);
 const USER = host ? host[1] : 'Brickey8171';
 /* Shown in Settings. Raise the number and set the date with every change that goes online. */
-const VERSION = { number:'1.26', date:'2027-01-01' };
+const VERSION = { number:'1.27', date:'2027-01-01' };
 const BASE = host || location.hostname === 'localhost' ? location.origin + '/' : 'https://' + USER.toLowerCase() + '.github.io/';
 
 const $ = s => document.querySelector(s);
@@ -764,6 +766,10 @@ const SYMBOLS = {
   tulip:'M12 13.5c-4 0-6-2.6-6-6V2.5l3.3 2.700L12 2l2.7 3.200L18 2.5v5c0 3.4-2 6-6 6zM11 14.5h2v3.200c1-2 3-3 6-3-.3 3.7-2.5 5.7-6 5.8v1.5h-2v-1.500c-3.5-.1-5.7-2.1-6-5.8 3 0 5 1 6 3z',
   coin:'M12 2a10 10 0 1 0 .01 0zM12 4.5a7.5 7.5 0 1 1-.01 0zM12 6.5 15.5 12 12 17.5 8.5 12z',
   bee:'M11 9.5C9 9.5 4 8.5 4 5.5S9.5 3 11 9.5zM13 9.5c2 0 7-1 7-4S14.5 3 13 9.5zM8 10.5h8l.8 2H7.2zM7 14h10v2.5H7zM7.6 18h8.800c-.9 2-2.5 3.5-4.400 4-1.900-.5-3.5-2-4.400-4z',
+  lantern:'M12 1a3 3 0 0 1 3 3h2l1.5 3h-13L7 4h2a3 3 0 0 1 3-3zM12 2.8A1.3 1.3 0 0 0 10.7 4h2.6A1.3 1.3 0 0 0 12 2.8zM6.5 8.5h11c1.3 3.3 1.3 7.2 0 10.5h-11c-1.3-3.3-1.3-7.2 0-10.5zM9.2 11.5a1 1.4 0 1 0 .01 0zM14.8 11.5a1 1.4 0 1 0 .01 0zM9 15c1.5 2.3 4.5 2.3 6 0l-1-.6c-1 1.4-3 1.4-4 0zM5.5 20.3h13v2.2h-13z',
+  spark:'M12.0 1.5L14.4 9.6L22.5 12.0L14.4 14.4L12.0 22.5L9.6 14.4L1.5 12.0L9.6 9.6z',
+  mushroom:'M12 2.5c6 0 10 3.8 10 8.5 0 1.5-1 2.3-2.5 2.3h-15C3 13.3 2 12.5 2 11c0-4.7 4-8.5 10-8.5zM8 6.3a1.8 1.8 0 1 0 .01 0zM15.5 7a1.5 1.5 0 1 0 .01 0zM8.8 14.8h6.4l.8 5c.2 1.2-.6 2-1.8 2H9.8c-1.2 0-2-.8-1.8-2z',
+  flag:'M5 2h2.2v1.5C11 1.5 13.5 6 20 3.5v10C13.5 16 11 11.5 7.2 13.5V22H5z',
   brick:'M2 5h12v6H2zM16 5h6v6h-6zM2 13h6v6H2zM10 13h12v6H10z'
 };
 const random = (a, b) => a + Math.random() * (b - a);
@@ -1144,7 +1150,7 @@ const HINTS = [['cat', /\bcats?\b|katze/], ['flame', /\bfire|feuer|dragon|drache
   ['image', /photo|foto|picture|image|\bbild/], ['mail', /\be?-?mail|brief|letter/], ['person', /people|profil|person|friends|freunde|avatar/], ['bubble', /\bchat|message|nachricht|quote|zitat/],
   ['fork', /\beat|essen|food|recipe|rezept|koch|\bcook|meal|restaurant/], ['carrot', /vegetable|gemüse|garden|garten|farm/], ['coin', /\bcoins?\b|münze|\bcash\b/], ['tag', /shop|price|preis|budget|money|geld|einkauf|sale/],
   ['clock', /timer|clock|\buhr|zeit|\btime\b|alarm|calendar|kalender|schedule/], ['chart', /statist|chart|diagram|track|finance|finanz|budget|wrapped/], ['pin', /\bmaps?\b|landkarte|travel|\breise|\broute|\bplaces/],
-  ['lock', /password|passwort|privat|secur|sicher|encrypt/], ['book', /\bbooks?\b|buch|\bread|\blesen|\blearn|\blern|vocab|vokabel/], ['flower', /flower|blume|bloom|blüte/], ['leaf', /plant|pflanz|\bnatur|garden|garten/], ['house', /\bhome\b|house|haus|wohn/],
+  ['lock', /password|passwort|privat|secur|sicher|encrypt/], ['book', /\bbooks?\b|buch|\bread|\blesen|\blearn|\blern|vocab|vokabel/], ['lantern', /lantern|laterne|\blamps?\b/], ['mushroom', /mushroom|\bpilze?\b/], ['flower', /flower|blume|bloom|blüte/], ['leaf', /plant|pflanz|\bnatur|garden|garten/], ['house', /\bhome\b|house|haus|wohn/],
   ['note', /music|musik|\bsongs?\b|audio|melod/], ['play', /video|\bfilm|movie|anime|stream/], ['pencil', /draw|zeichn|write|schreib|edit/], ['letter', /\btext|font|schrift|word/], ['pad', /games?\b|\bspiel(?!list)/], ['heart', /love|liebe|dating/]];
 /* The strongest colour in an icon, for the background and the window. */
 async function shades(src){
