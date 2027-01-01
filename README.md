@@ -57,6 +57,10 @@ Each app's `float` line names the symbols that drift about behind its window. Th
 
 Some logins, like Spotify's, refuse to run inside another page. Give such an app `tab:true` in the `APPS` list and the launcher opens it in its own tab.
 
+## Version
+
+Settings show the version and whether a newer one is online. Raise `VERSION` in `index.html` with every change that goes online, otherwise nobody is told about it.
+
 ## Publish
 
 In Settings, Pages, choose "Deploy from a branch", `main`, `/ (root)`. Every push to `main` updates the site.

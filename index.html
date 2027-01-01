@@ -143,13 +143,15 @@ dialog h2{margin:0;font-size:21px}
 #set input:checked+span{border-color:#cdbdff;background:#2c2542}#set input:focus-visible+span{outline:3px solid #cdbdff;outline-offset:2px}
 #set .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
 #set .more{padding:10px 0;color:#cdbdff;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px;margin-right:auto}
+#ver{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;min-height:40px;margin:14px 0 -8px;font-size:14px;color:#b9bbcc}
+#set #ver .more{font-size:14px;margin:0}#ver [hidden]{display:none}
 #set :focus-visible{outline-color:#cdbdff}
 /* The bar and the dialogs dress up for the console look */
 @font-face{font-family:Rounded;src:url(play.woff2) format("woff2");font-weight:100 900}
 .play nav,.play dialog,.play #hint{font-family:Rounded,Bricolage,system-ui,sans-serif;font-weight:800}
 .play nav{background:#fff!important;color:#2a2140}
 .play dialog{background:#fff;color:#2a2140;border:0;border-radius:30px;box-shadow:0 9px 0 rgb(0 0 0/.25)}
-.play #desk>p,.play #desk h3,.play #set legend,.play #desk .off b{color:#6a6180}
+.play #desk>p,.play #desk h3,.play #set legend,.play #ver,.play #desk .off b{color:#6a6180}
 .play #desk .act,.play #set .more{color:#5b35c4}.play #desk .act svg{fill:#e9e2ff;stroke:#5b35c4}
 .play #desk .end2{border-color:#e6e1f0}.play #desk li.held{background:#eee8ff}.play #desk .grab{color:#8a80a3}
 .play .go2,.play #how button{background:#2a2140;color:#fff;border-radius:99px;padding:12px 26px;box-shadow:0 5px 0 #120c20}
@@ -310,6 +312,7 @@ body:not(.touch).app-on.peek nav,body:not(.touch).app-on nav:has(:focus-visible)
     <label><input type="radio" name="lang" value="de"><span>Deutsch</span></label>
   </div></fieldset>
   <form method="dialog" class="row"><button type="button" class="more" id="set1">Edit home screen</button><button type="button" class="more" id="set2">Install</button><button class="go2">Done</button></form>
+  <p id="ver"><span></span><button type="button" class="more" hidden></button></p>
 </dialog>
 
 <dialog id="how" aria-labelledby="howt">
@@ -354,6 +357,8 @@ const APPS = [
 const HIDE = [];                       // repo names to leave out, e.g. ['Kiln']
 const host = location.hostname.match(/^([\w-]+)\.github\.io$/i);
 const USER = host ? host[1] : 'Brickey8171';
+/* Shown in Settings. Raise the number and set the date with every change that goes online. */
+const VERSION = { number:'1.26', date:'2027-01-01' };
 const BASE = host || location.hostname === 'localhost' ? location.origin + '/' : 'https://' + USER.toLowerCase() + '.github.io/';
 
 const $ = s => document.querySelector(s);
@@ -374,7 +379,8 @@ const DE = {
   'View':'Ansicht', 'Windows':'Fenster', 'List':'Liste', 'Install':'Installieren', 'App list':'App-Liste', 'App bar':'App-Leiste',
   'All apps':'Alle Apps', 'Favorites':'Favoriten', 'Recent':'Zuletzt', 'Sort by':'Sortieren nach', 'Featured':'Empfohlen', 'Last updated':'Zuletzt aktualisiert',
   'Edit':'Bearbeiten', 'Edit home screen':'Startseite bearbeiten', 'Drag to sort. Removed apps can be added back any time.':'Zum Sortieren ziehen. Entfernte Apps kannst du jederzeit wieder hinzufügen.',
-  'Settings':'Einstellungen', 'Style':'Stil', 'Classic':'Klassisch', 'Console':'Spielkonsole', 'Language':'Sprache',
+  'Settings':'Einstellungen', 'You have the newest version':'Du hast die neueste Version', 'Update now':'Jetzt aktualisieren', 'Version {n} is out':'Version {n} ist da',
+  'Style':'Stil', 'Classic':'Klassisch', 'Console':'Spielkonsole', 'Language':'Sprache',
   'Removed':'Entfernt', 'Show removed apps':'Entfernte zeigen', 'Remove':'Entfernen', 'Add':'Hinzufügen', 'Done':'Fertig', 'Reset':'Zurücksetzen', 'My order':'Meine Reihenfolge', 'Move with the arrow keys':'Mit den Pfeiltasten verschieben',
   'Look for new apps':'Nach neuen Apps suchen', 'Show the app bar':'App-Leiste zeigen',
   'Swipe from the left edge to switch apps':'Wisch vom linken Rand, um die App zu wechseln',
@@ -975,11 +981,24 @@ function style(name){
 function settings(){
   document.querySelectorAll('#set [name=style]').forEach(i => i.checked = i.value === (home ? 'play' : 'classic'));
   $('#set2').hidden = $('#install').hidden;
-  $('#set').showModal();
+  newest = ''; version(); $('#set').showModal();
+  // look whether a newer version is online; without internet only the own one is shown
+  fetch('./', { cache:'no-store' }).then(r => r.ok ? r.text() : '').then(page => { newest = page.match(/VERSION = \{ number:'([\d.]+)'/)?.[1] || ''; version(); }).catch(() => {});
 }
+let newest = '';
+function version(){
+  const day = new Date(VERSION.date + 'T12:00').toLocaleDateString(lang === 'de' ? 'de-AT' : 'en-GB', { day:'numeric', month:'long', year:'numeric' });
+  const parts = v => v.split('.').map(Number), [a, b] = parts(VERSION.number), [c, d] = parts(newest || VERSION.number), later = c > a || (c === a && d > b);
+  $('#ver span').textContent = [`Version ${VERSION.number} (${day})`, newest && navigator.onLine && (later ? t('Version {n} is out').replace('{n}', newest) : t('You have the newest version'))].filter(Boolean).join('. ');
+  $('#ver button').textContent = t('Update now'); $('#ver button').hidden = !later;
+}
+$('#ver button').onclick = async () => {        // fetch the new files past the browser's cache, then start again
+  await Promise.all(['./', 'play.html'].map(u => fetch(u, { cache:'reload' }))).catch(() => {});
+  history.replaceState(null, '', location.pathname); location.reload();
+};
 $('#cog').onclick = settings;
 $('#set').onchange = e => {
-  if (e.target.name === 'lang') { store.set('switcher-lang', e.target.value); speak(e.target.value); }
+  if (e.target.name === 'lang') { store.set('switcher-lang', e.target.value); speak(e.target.value); version(); }
   else { store.set('switcher-style', e.target.value); style(e.target.value); }
 };
 $('#set1').onclick = () => { $('#set').close(); $('#edit').onclick(); };
