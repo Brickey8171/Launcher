@@ -47,7 +47,7 @@ To change any of it, add a `launcher` part to the app's own manifest. Every line
 }
 ```
 
-`color` is the background, `tile` the window, `hide` keeps the app out of the launcher. Symbols for `float`: heart play bubble cat gem flame cloud star swap file image note person pencil mail fork carrot pot tag letter disc hedgehog cassette clock bolt leaf pin lock house book chart pad flower tulip bee coin lantern spark mushroom flag candle skull key potion brick.
+`color` is the background, `tile` the window, `hide` keeps the app out of the launcher. Symbols for `float`: heart play bubble cat gem flame cloud star swap file image note person pencil mail fork carrot pot tag letter disc hedgehog cassette clock bolt leaf pin lock house book chart pad flower tulip bee coin lantern spark mushroom flag candle skull key potion lamp sword door shield brick.
 
 ## Drifting symbols
 
