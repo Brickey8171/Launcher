@@ -94,7 +94,7 @@ body.in-app #row{overflow:hidden}
 .view [aria-pressed=true]{background:var(--ink);color:var(--wall)}
 
 #lang{height:40px;min-width:36px;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
-@media (max-width:480px){header{gap:8px;padding-inline:14px}#gh,#edit span,#lang{display:none}#edit{min-width:34px;justify-content:center}header #install{padding:0 9px;font-size:14px}.view button{padding:0 9px!important}}
+@media (max-width:480px){header{gap:8px;padding-inline:14px}#gh,#edit span,#lang{display:none}#edit{min-width:34px;justify-content:center}#cog{width:32px}header #install{padding:0 9px;font-size:14px}.view button{padding:0 9px!important}}
 @media (max-width:380px){h1{font-size:16px}#lang{min-width:28px}}
 
 /* Install */
@@ -158,6 +158,77 @@ dialog h2{margin:0;font-size:21px}
 .play #set label span{background:#f1edf8}.play #set input:checked+span{background:#e9e2ff;border-color:#5b35c4}
 .play dialog :focus-visible,.play nav :focus-visible{outline-color:#5b35c4!important}
 #desk :focus-visible{outline-color:#cdbdff;outline-offset:-2px}
+
+/* Folders: tabs above the apps */
+dialog{--soft:#b9bbcc;--line:#303448;--panel:#282b3d;--pick:#cdbdff;--deep:#2c2542}
+.play dialog{--soft:#6a6180;--line:#e6e1f0;--panel:#f1edf8;--pick:#5b35c4;--deep:#e9e2ff}
+#folders{flex:none;display:flex;gap:4px;padding:4px 20px 0;overflow-x:auto;scrollbar-width:none;position:relative}
+#folders::-webkit-scrollbar{display:none}
+#folders[hidden]{display:none}
+#folders button{flex:none;height:38px;padding:0 14px;border-radius:9px;font-size:15px;font-weight:600;white-space:nowrap}
+#folders [aria-pressed=true]{background:color-mix(in srgb,var(--ink),transparent 84%)}
+body.in-app #folders,.play #folders{visibility:hidden}
+@media (max-width:480px){#folders{padding-inline:10px}#folders button{padding:0 11px}}
+@media (max-height:520px){#folders button{height:32px}}
+#desk .who{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+#desk .who b{flex:none;max-width:100%}
+#desk .who select{-webkit-appearance:none;appearance:none;height:26px;margin:0;padding:0 20px 0 0;max-width:100%;border:0;border-radius:6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2.5 4.500 3.500 3.500 3.500-3.500' fill='none' stroke='%238e91a6' stroke-width='1.800' stroke-linecap='round'/%3E%3C/svg%3E") right center/12px no-repeat transparent;color:var(--soft);font:400 14px Bricolage,system-ui,sans-serif;cursor:pointer}
+#desk .who option{color:#1b1d2a;background:#fff}
+#desk input{flex:1;min-width:0;height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:inherit;font:600 16px Bricolage,system-ui,sans-serif}
+#desk .new{margin:2px 8px 10px}
+
+/* Profile */
+.face{display:grid;place-items:center;border-radius:50%;background:var(--f);flex:none}
+.face svg{width:62%;height:62%;fill:#fff;fill-rule:evenodd}
+#mine{width:34px;height:40px;display:grid;place-items:center}#mine .face{width:30px;height:30px}
+#me{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;overflow:hidden}
+#me[open],#safe[open]{display:flex;flex-direction:column}
+#me .all{overflow-y:auto;padding:20px 20px 4px;flex:0 1 auto;min-height:0}
+#me .who{display:flex;align-items:center;gap:14px}
+#me .who button .face{width:64px;height:64px}
+#me input{flex:1;min-width:0;width:100%;height:46px;padding:0 12px;margin-left:-12px;border-radius:10px;border:1px solid transparent;background:none;color:inherit;font:700 24px Bricolage,system-ui,sans-serif}
+#me input:hover{border-color:var(--line)}#me input:focus{background:var(--panel);border-color:var(--line)}
+#pics{margin-top:14px;display:grid;gap:12px}#pics[hidden]{display:none}
+#pics div{display:flex;flex-wrap:wrap;gap:8px}
+#pics button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+#pics button[aria-pressed=true]{outline:3px solid var(--pick);outline-offset:2px}
+#pics .face{width:100%;height:100%}
+#me dl{display:flex;justify-content:space-between;gap:10px 14px;max-width:440px;margin:20px 0 0}
+#me dt{color:var(--soft);font-size:14px;line-height:1.3}#me dd{margin:0;white-space:nowrap;font-size:clamp(20px,5.6vw,24px);font-weight:700;font-stretch:88%;line-height:1.2}
+#me dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+#me h3{margin:26px 0 10px;font-size:18px}
+#me ul{list-style:none;margin:0;padding:0}
+#times li{display:grid;grid-template-columns:38px 1fr auto;gap:0 12px;align-items:center;padding:8px 0}
+#times .icon{width:38px;height:38px;grid-row:span 2}
+#times b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#times span{color:var(--soft);font-size:15px;white-space:nowrap}
+#times i{grid-column:2/4;height:6px;border-radius:3px;margin-top:5px;background:linear-gradient(var(--c),var(--c)) 0/var(--p) 100% no-repeat var(--panel)}
+#times em{grid-column:2/4;font-style:normal;font-size:15px;color:var(--soft);margin-top:4px}
+#cups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:4px 20px}
+#cups li{display:flex;align-items:center;gap:12px;padding:7px 0;font-size:15px;line-height:1.3}
+#cups b{display:block;font-size:16px}
+#cups .face{width:44px;height:44px;border-radius:13px}
+#cups .no .face{background:var(--panel)}#cups .no svg{fill:var(--soft);opacity:.6}
+#cups .no,#cups span{color:var(--soft)}
+#me .since{color:var(--soft);font-size:14px;margin:16px 0 0}
+#me .end2,#safe .end2{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:12px 20px 16px;border-top:1px solid var(--line);margin-top:8px}
+/* Backup */
+#set .two button{padding:11px 6px;border-radius:12px;background:var(--panel);font-weight:600}
+#set .small{margin:9px 0 0;font-size:14px;color:var(--soft)}
+#safe{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;overflow:hidden}
+#safe .all{overflow-y:auto;padding:20px 20px 0;flex:0 1 auto;min-height:0}
+#safe p{margin:6px 0 0;color:var(--soft);font-size:15px}
+#safe ul{list-style:none;margin:12px 0 0;padding:0}
+#safe label{display:flex;align-items:center;gap:12px;padding:7px 0;cursor:pointer}
+#safe input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--pick)}
+#safe .icon{width:32px;height:32px;border-radius:8px}
+#safe label b{flex:1;min-width:0;font-weight:600}#safe label span:last-child{color:var(--soft);font-size:14px}
+#safe .act{font-weight:600;color:var(--pick);text-decoration:underline;text-underline-offset:3px;padding:10px 0;margin-right:auto}
+#safe .go2:disabled{opacity:.45;cursor:default}
+#me :focus-visible,#safe :focus-visible{outline-color:var(--pick)}
+#toast{position:fixed;z-index:12;left:50%;top:calc(var(--safe-t) + 10px);transform:translate(-50%,-20px);width:max-content;max-width:calc(100vw - 28px);display:flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;border-radius:14px;background:#1b1d2a;color:#eeeef5;border:1px solid #303448;box-shadow:0 10px 30px rgb(0 0 0/.35);font-size:15px;line-height:1.3;text-align:left;opacity:0;visibility:hidden;transition:opacity .25s,transform .25s,visibility .25s}
+#toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#toast .face{width:40px;height:40px;border-radius:12px}#toast b{display:block;font-size:16px}
 
 /* List mode */
 main{flex:1;min-height:0;position:relative;display:flex}
@@ -248,6 +319,8 @@ body:not(.touch).app-on.peek nav,body:not(.touch).app-on nav:has(:focus-visible)
 #grip::before{content:"";position:absolute;left:3px;top:12px;width:5px;height:52px;border-radius:3px;background:#fff;opacity:.75;box-shadow:0 0 0 1px rgb(0 0 0/.35)}
 .touch.in-app #hint.on{display:block;position:fixed;z-index:7;left:calc(26px + env(safe-area-inset-left,0px));top:70%;margin:18px 0 0;max-width:min(270px,70vw);padding:9px 14px;border-radius:9px;background:#141824;color:#fff;font-size:15px;pointer-events:none}
 @media (max-width:700px){.view button{padding:0 11px}.view span{display:none}.about{height:166px;width:calc((100vw + var(--w))/2 - 16px)}.acts button:not([hidden])+a{display:none}#all span,nav .end{display:none}#list{flex:1;min-width:0;justify-content:safe center}#list button{flex:0 1 42px;min-width:34px}nav{padding-inline:8px}}
+/* small phones: the text may use the whole width, so it stays short enough for the buttons */
+@media (max-width:700px) and (max-height:720px){.about{width:calc(100vw - 32px);margin-left:calc((var(--w) - 100vw)/2 + 16px)}}
 @media (max-height:520px){.name{height:36px;margin-bottom:8px;font-size:24px}.about{height:58px}.about .net,.about p{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#sky span{animation:float var(--t) linear infinite paused!important;animation-delay:calc(var(--t)*var(--p)*-1)!important}}
 </style>
@@ -264,9 +337,11 @@ body:not(.touch).app-on.peek nav,body:not(.touch).app-on nav:has(:focus-visible)
   <button id="edit" aria-label="Edit home screen"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m11.8 3.2 3 3L6 15l-3.7.7L3 12z"/></svg><span>Edit</span></button>
   <button id="lang"></button>
   <button id="cog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 2h3.6l.6 2.7 1.9.8 2.4-1.5 2.5 2.5-1.5 2.4.8 1.9 2.7.6v3.6l-2.7.6-.8 1.9 1.5 2.4-2.5 2.5-2.4-1.5-1.9.8-.6 2.7h-3.6l-.6-2.7-1.9-.8-2.4 1.5-2.5-2.5 1.5-2.4-.8-1.9-2.7-.6v-3.6l2.7-.6.8-1.9-1.5-2.4 2.5-2.5 2.4 1.5 1.9-.8zM12 9.1a4 4 0 1 0 .01 0z"/></svg></button>
+  <button id="mine" aria-label="Profile" title="Profile"></button>
   <button id="install" hidden>Install</button>
   <a id="gh" href="https://github.com/Brickey8171">GitHub</a>
 </header>
+<div id="folders" role="group" aria-label="Folders"></div>
 <main>
 <ul id="row" aria-label="Apps"></ul>
 <section id="grid" aria-label="App list">
@@ -296,14 +371,14 @@ body:not(.touch).app-on.peek nav,body:not(.touch).app-on nav:has(:focus-visible)
 
 <dialog id="desk" aria-labelledby="deskt">
   <h2 id="deskt">Edit home screen</h2>
-  <p>Drag to sort. Removed apps can be added back any time.</p>
-  <div class="all"><ul id="kept"></ul><h3 id="goneh">Removed</h3><ul id="gone"></ul></div>
+  <p>Drag to sort, and choose a folder under each app.</p>
+  <div class="all"><ul id="kept"></ul><h3 id="goneh">Removed</h3><ul id="gone"></ul><h3>Folders</h3><ul id="shelf"></ul><button type="button" class="act new" id="newf">New folder</button></div>
   <form method="dialog" class="end2"><button type="button" class="act" id="reset">Reset</button><button class="go2">Done</button></form>
 </dialog>
 
 <dialog id="set" aria-labelledby="sett">
   <h2 id="sett">Settings</h2>
-  <fieldset><legend>Style</legend><div class="two">
+  <fieldset id="styles"><legend>Style</legend><div class="two">
     <label><input type="radio" name="style" value="classic"><span><svg viewBox="0 0 160 96" aria-hidden="true"><path fill="#c7371f" d="M0 0h160v96H0z"/><rect x="-14" y="26" width="34" height="42" rx="4" fill="#70b1d4"/><rect x="140" y="26" width="34" height="42" rx="4" fill="#c9572e"/><rect x="32" y="16" width="96" height="58" rx="5" fill="#8f2415"/><rect x="62" y="27" width="36" height="36" rx="9" fill="#6ec1f5"/><rect x="32" y="80" width="24" height="8" rx="2" fill="#fff"/></svg><b>Classic</b></span></label>
     <label><input type="radio" name="style" value="play"><span><svg viewBox="0 0 160 96" aria-hidden="true"><path fill="#8a4bf0" d="M0 0h160v96H0z"/><path fill="#6d36c9" d="M0 74q26-26 54 0 26-26 54 0 26-26 52-6v28H0z"/><rect x="16" y="26" width="30" height="30" rx="8" fill="#fff"/><rect x="19" y="29" width="24" height="24" rx="6" fill="#f5c84b"/><rect x="114" y="26" width="30" height="30" rx="8" fill="#fff"/><rect x="117" y="29" width="24" height="24" rx="6" fill="#5fd3bc"/><rect x="58" y="17" width="44" height="44" rx="11" fill="#fff"/><rect x="62" y="21" width="36" height="36" rx="9" fill="#ff8a57"/><rect x="62" y="5" width="36" height="9" rx="4.5" fill="#fff"/><rect x="34" y="71" width="92" height="17" rx="7" fill="#fff"/><rect x="100" y="75" width="21" height="9" rx="4.5" fill="#2a2140"/></svg><b>Console</b></span></label>
   </div></fieldset>
@@ -311,9 +386,29 @@ body:not(.touch).app-on.peek nav,body:not(.touch).app-on nav:has(:focus-visible)
     <label><input type="radio" name="lang" value="en"><span>English</span></label>
     <label><input type="radio" name="lang" value="de"><span>Deutsch</span></label>
   </div></fieldset>
+  <fieldset><legend>Backup</legend><div class="two"><button type="button" id="pack">Save backup</button><button type="button" id="unpack">Load backup</button></div>
+    <p class="small" id="packed"></p><input type="file" id="file" accept=".json,application/json" hidden></fieldset>
   <form method="dialog" class="row"><button type="button" class="more" id="set1">Edit home screen</button><button type="button" class="more" id="set2">Install</button><button class="go2">Done</button></form>
   <p id="ver"><span></span><button type="button" class="more" hidden></button></p>
 </dialog>
+
+<dialog id="me" aria-label="Profile">
+  <div class="all">
+    <div class="who"><button id="face" aria-label="Change picture" title="Change picture"></button><input id="nick" maxlength="20" aria-label="Your name" autocomplete="off" spellcheck="false"></div>
+    <div id="pics" hidden><div></div><div></div></div>
+    <dl id="sums"></dl>
+    <h3>Games</h3><ul id="times"></ul>
+    <h3 id="cupst"></h3><ul id="cups"></ul>
+    <p class="since"></p>
+  </div>
+  <form method="dialog" class="end2"><button class="go2">Done</button></form>
+</dialog>
+
+<dialog id="safe" aria-labelledby="safet">
+  <div class="all"><h2 id="safet"></h2><p id="safep"></p><ul id="parts"></ul><p id="safen" role="status"></p></div>
+  <form method="dialog" class="end2"><button class="act">Cancel</button><button type="button" class="go2" id="doit"></button></form>
+</dialog>
+<button id="toast" aria-live="polite"></button>
 
 <dialog id="how" aria-labelledby="howt">
   <h2 id="howt">Install on iPhone or iPad</h2>
@@ -364,7 +459,7 @@ const HIDE = [];                       // repo names to leave out, e.g. ['Kiln']
 const host = location.hostname.match(/^([\w-]+)\.github\.io$/i);
 const USER = host ? host[1] : 'Brickey8171';
 /* Shown in Settings. Raise the number and set the date with every change that goes online. */
-const VERSION = { number:'1.29', date:'2027-01-02' };
+const VERSION = { number:'1.30', date:'2027-01-02' };
 const BASE = host || location.hostname === 'localhost' ? location.origin + '/' : 'https://' + USER.toLowerCase() + '.github.io/';
 
 const $ = s => document.querySelector(s);
@@ -374,8 +469,8 @@ const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catc
                 set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
-let all = [];                          // every app; apps holds the ones on the home screen, in order
-let apps = [], current = null, focused = null;
+let all = [];                          // every app; kept holds the ones on the home screen, in order, and apps those of them in the chosen folder
+let kept = [], apps = [], current = null, focused = null;
 
 /* ---------- languages ---------- */
 /* English is written in the page and the code; this turns it into German.
@@ -384,7 +479,25 @@ const DE = {
   'brings you back here from any app':'bringt dich aus jeder App hierher zurück',
   'View':'Ansicht', 'Windows':'Fenster', 'List':'Liste', 'Install':'Installieren', 'App list':'App-Liste', 'App bar':'App-Leiste',
   'All apps':'Alle Apps', 'Favorites':'Favoriten', 'Recent':'Zuletzt', 'Sort by':'Sortieren nach', 'Featured':'Empfohlen', 'Last updated':'Zuletzt aktualisiert',
-  'Edit':'Bearbeiten', 'Edit home screen':'Startseite bearbeiten', 'Drag to sort. Removed apps can be added back any time.':'Zum Sortieren ziehen. Entfernte Apps kannst du jederzeit wieder hinzufügen.',
+  'Edit':'Bearbeiten', 'Edit home screen':'Startseite bearbeiten', 'Drag to sort, and choose a folder under each app.':'Zum Sortieren ziehen und unter jeder App einen Ordner wählen.',
+  'Profile':'Profil', 'Player 1':'Spieler 1', 'Change picture':'Bild ändern', 'Your name':'Dein Name', 'Play time':'Spielzeit', 'Days in a row':'Tage in Folge', 'Trophies':'Trophäen', 'Not played yet':'Noch nicht gespielt',
+  'Play time is counted from {d} on. The scores come from the games on this device.':'Die Spielzeit wird seit {d} gezählt. Die Ergebnisse kommen aus den Spielen auf diesem Gerät.',
+  'less than a minute':'unter einer Minute', 'New trophy':'Neue Trophäe', '{n} new trophies':'{n} neue Trophäen', 'Have a look in your profile':'Schau in dein Profil',
+  'Best flight':'Weitester Flug', 'Coins earned':'Münzen verdient', 'Best stage':'Beste Stufe', 'Best score':'Beste Punktzahl', 'Deepest floor':'Tiefstes Stockwerk', 'Flowers picked':'Blumen gepflückt', 'Wins':'Siege',
+  'Hello there':'Hallo', 'Open your first app':'Öffne deine erste App', 'Explorer':'Entdecker', 'Open 8 different apps':'Öffne 8 verschiedene Apps', 'Game night':'Spieleabend', 'Play 5 different games':'Spiel 5 verschiedene Spiele',
+  'Warmed up':'Aufgewärmt', 'Play for 1 hour':'Spiel 1 Stunde', 'Hooked':'Süchtig', 'Play for 10 hours':'Spiel 10 Stunden', 'Regular':'Stammgast', 'Play on 3 days in a row':'Spiel an 3 Tagen in Folge', 'Every single day':'Jeden Tag', 'Play on 7 days in a row':'Spiel an 7 Tagen in Folge',
+  'Tidy':'Ordentlich', 'Make your own folder':'Leg einen eigenen Ordner an', 'Better safe':'Sicher ist sicher', 'Save a backup':'Speichere ein Backup',
+  'Sky high':'Himmelhoch', 'Fly 1,000 m in Emberwing':'Flieg 1.000 m in Emberwing', 'Green thumb':'Grüner Daumen', 'Pick 1,000 flowers in Bloomhaul':'Pflück 1.000 Blumen in Bloomhaul',
+  'Long road':'Langer Weg', 'Reach stage 10 in Glimmer Gang':'Erreich Stufe 10 in Glimmer Gang', 'Gang leader':'Bandenchef', 'Win a journey in Glimmer Gang':'Gewinn eine Reise in Glimmer Gang',
+  'Down we go':'Abwärts', 'Reach floor 5 in Tallow':'Erreich Stockwerk 5 in Tallow', 'Beacon lit':'Leuchtfeuer entzündet', 'Win a run in Tallow':'Gewinn einen Durchgang in Tallow',
+  'Crypt visitor':'Gruftbesucher', 'Reach floor 3 in Hollow Lantern':'Erreich Stockwerk 3 in Hollow Lantern', 'Flame keeper':'Hüter der Flamme', 'Win a run in Hollow Lantern':'Gewinn einen Durchgang in Hollow Lantern',
+  'Backup':'Backup', 'Save backup':'Backup speichern', 'Load backup':'Backup laden', 'Cancel':'Abbrechen', 'Save file':'Datei speichern', 'Last backup: {d}':'Letztes Backup: {d}',
+  'Saves the data of all your apps in one file, to keep or to load on another device.':'Sichert die Daten aller Apps in einer Datei, zum Aufheben oder für ein anderes Gerät.',
+  'Choose what goes into the file. It can contain personal things like your CV, so keep it to yourself. API keys are left out.':'Wähl aus, was in die Datei kommt. Sie kann Persönliches wie deinen Lebenslauf enthalten, also behalt sie für dich. API-Schlüssel sind nicht dabei.',
+  'Backup from {d}. What you choose here replaces what these apps have saved on this device.':'Backup vom {d}. Was du hier auswählst, ersetzt, was diese Apps auf diesem Gerät gespeichert haben.',
+  'Reading…':'Wird gelesen …', 'Loading…':'Wird geladen …', 'Nothing is saved yet.':'Es ist noch nichts gespeichert.', 'Launcher':'Launcher', 'Other':'Sonstiges', 'Backup saved':'Backup gespeichert', 'Backup loaded':'Backup geladen',
+  "This file isn't a backup from here.":'Diese Datei ist kein Backup von hier.', "That didn't work, so nothing was changed. Close other tabs with these apps and try again.":'Das hat nicht geklappt, es wurde nichts geändert. Schließ andere Tabs mit diesen Apps und versuch es noch einmal.',
+  'Folders':'Ordner', 'Folder':'Ordner', 'No folder':'Kein Ordner', 'New folder':'Neuer Ordner', 'Delete':'Löschen', 'Folder name':'Name des Ordners', 'All':'Alle', 'Games':'Spiele', 'Tools':'Werkzeuge', 'Media':'Medien',
   'Settings':'Einstellungen', 'You have the newest version':'Du hast die neueste Version', 'Update now':'Jetzt aktualisieren', 'Version {n} is out':'Version {n} ist da',
   'Style':'Stil', 'Classic':'Klassisch', 'Console':'Spielkonsole', 'Language':'Sprache',
   'Removed':'Entfernt', 'Show removed apps':'Entfernte zeigen', 'Remove':'Entfernen', 'Add':'Hinzufügen', 'Done':'Fertig', 'Reset':'Zurücksetzen', 'My order':'Meine Reihenfolge', 'Move with the arrow keys':'Mit den Pfeiltasten verschieben',
@@ -417,7 +530,7 @@ function speak(l){
   $('#lang').title = l === 'de' ? 'Show in English' : 'Auf Deutsch anzeigen';
   $('#lang').setAttribute('aria-label', $('#lang').title);
   all.forEach(a => { words(a); check(a); });
-  marks(); fill(); orderName();
+  marks(); tabs(); fill(); orderName();
   document.querySelectorAll('#set [name=lang]').forEach(i => i.checked = i.value === l);
 }
 /* The texts of one app, in the window view and on its card. */
@@ -459,7 +572,7 @@ function iconFor(app, big){
 const target = app => app.tab ? { href:app.url, target:'_blank', rel:'noopener', onclick:() => used(app) } : { href:'#' + app.repo };
 function used(app){
   store.set('switcher-recent', [app.repo, ...(store.get('switcher-recent') || []).filter(r => r !== app.repo)]);
-  if (app.tab) setTimeout(fill);
+  if (app.tab) { opened(app); setTimeout(fill); }
 }
 function add(app){
   app.url = BASE + app.repo + '/';
@@ -568,7 +681,7 @@ function makeCard(app){
     el('div', { className:'foot' }, app.code = el('a', { className:'plain', href:`https://github.com/${USER}/${app.repo}`, target:'_blank', rel:'noopener' }), app.shut, app.open));
 }
 /* The apps in the list: those on the home screen, and the removed ones if wanted. */
-const pool = () => store.get('switcher-peek') ? all : apps;
+const pool = () => store.get('switcher-peek') ? all.filter(inFolder) : apps;
 function fill(){
   const recent = store.get('switcher-recent') || [], when = a => recent.indexOf(a.repo), order = store.get('switcher-order');
   const has = a => tab === 'all' || (tab === 'fav' ? favs.includes(a.repo) : when(a) >= 0);
@@ -584,7 +697,7 @@ function fill(){
   $('[data-tab=fav] small').textContent = pool().filter(a => favs.includes(a.repo)).length;
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === tab));
   $('#sort').hidden = tab === 'recent'; $('#again').style.marginLeft = tab === 'recent' ? 'auto' : '';
-  $('#also').hidden = apps.length === all.length; $('#removed').checked = !!store.get('switcher-peek');
+  $('#also').hidden = kept.length === all.length; $('#removed').checked = !!store.get('switcher-peek');
   all.forEach(a => a.star.setAttribute('aria-pressed', favs.includes(a.repo)));
 }
 function look(v){
@@ -608,6 +721,34 @@ $('#again').onclick = async () => {
   setTimeout(() => $('#said').textContent = '', 5000);
 };
 
+/* ---------- folders ---------- */
+/* Three folders sort themselves by kind of app. They can be renamed or deleted,
+   new ones added, and every app put where it is wanted. */
+const FOLDERS = [{ id:'games', name:'Games' }, { id:'tools', name:'Tools' }, { id:'media', name:'Media' }];
+const KIND = { Game:'games', Music:'media', Entertainment:'media', Utilities:'tools', Productivity:'tools', Lifestyle:'tools' };
+let folder = store.get('switcher-folder') || '';
+const shelves = () => store.get('switcher-folders') || FOLDERS;
+const shelfName = f => FOLDERS.some(d => d.id === f.id && d.name === f.name) ? t(f.name) : f.name;
+function folderOf(app){
+  const put = store.get('switcher-placed')?.[app.repo], ok = id => shelves().some(f => f.id === id);
+  return put === '' ? '' : ok(put) ? put : ok(KIND[app.kind]) ? KIND[app.kind] : '';
+}
+const inFolder = app => !folder || folderOf(app) === folder;
+function tabs(){
+  const used = shelves().filter(f => kept.some(a => folderOf(a) === f.id));
+  $('#folders').hidden = !used.length;
+  $('#folders').replaceChildren(...[{ id:'', name:'All' }, ...used].map(f => {
+    const b = el('button', { textContent:f.id ? shelfName(f) : t('All'), onclick:() => open(f.id) });
+    b.setAttribute('aria-pressed', f.id === folder);
+    return b;
+  }));
+  function open(id){
+    if (id === folder) return;
+    folder = id; store.set('switcher-folder', id); arrange();
+    $('#folders [aria-pressed=true]')?.focus({ preventScroll:true });
+  }
+}
+
 /* ---------- editing the home screen ---------- */
 /* Puts the apps in the chosen order and leaves out the removed ones. Only the
    CSS order changes where a browser can't move elements without reloading them. */
@@ -615,21 +756,23 @@ function arrange(){
   const order = store.get('switcher-order'), gone = store.get('switcher-removed') || [];
   const spot = a => { const i = order ? order.indexOf(a.repo) : all.indexOf(a); return i < 0 ? 999 : i; };
   const sorted = [...all].sort((a, b) => spot(a) - spot(b)), was = apps.indexOf(focused), stay = focused;
-  apps = sorted.filter(a => !gone.includes(a.repo));
-  if (!apps.length) apps = sorted;
+  kept = sorted.filter(a => !gone.includes(a.repo));
+  if (!kept.length) kept = sorted;
+  apps = kept.filter(inFolder);
+  if (!apps.length) { folder = ''; apps = kept; }
   sorted.forEach((a, i) => {
     a.li.hidden = !apps.includes(a) && a !== current; a.li.style.order = i;
     if (row.moveBefore && a.li.isConnected) row.moveBefore(a.li, null);
   });
   if (!current) reveal(apps.includes(stay) ? stay : apps[Math.min(Math.max(was, 0), apps.length - 1)], true);
-  onScroll(); fill(); orderName(); tellHome();
+  tabs(); onScroll(); fill(); orderName(); tellHome();
 }
 function orderName(){ $('#sort').options[0].textContent = t(store.get('switcher-order') ? 'My order' : 'Featured'); }
 function desk(){                       // fill the list in the dialog
   const line = (app, on) => {
     const li = el('li', { className:on ? '' : 'off' }), grab = el('button', { type:'button', className:'grab', innerHTML:'<svg viewBox="0 0 16 20" aria-hidden="true"><circle cx="5" cy="4" r="1.7"/><circle cx="11" cy="4" r="1.7"/><circle cx="5" cy="10" r="1.7"/><circle cx="11" cy="10" r="1.7"/><circle cx="5" cy="16" r="1.7"/><circle cx="11" cy="16" r="1.7"/></svg>' });
     grab.setAttribute('aria-label', `${app.name}: ${t('Move with the arrow keys')}`);
-    const act = el('button', { type:'button', className:'act', innerHTML:`<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10"/><path d="M6.5 11h9${on ? '' : 'M11 6.5v9'}"/></svg><span>${t(on ? 'Remove' : 'Add')}</span>`, disabled:on && apps.length < 2, onclick:() => {
+    const act = el('button', { type:'button', className:'act', innerHTML:`<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10"/><path d="M6.5 11h9${on ? '' : 'M11 6.5v9'}"/></svg><span>${t(on ? 'Remove' : 'Add')}</span>`, disabled:on && kept.length < 2, onclick:() => {
       const gone = (store.get('switcher-removed') || []).filter(r => r !== app.repo);
       if (on) { gone.push(app.repo); if (app.frame) quit(app); }
       store.set('switcher-removed', gone); arrange(); desk();
@@ -637,7 +780,8 @@ function desk(){                       // fill the list in the dialog
     } });
     act.setAttribute('aria-label', `${t(on ? 'Remove' : 'Add')}: ${app.name}`);
     li.app = app;
-    li.append(...(on ? [grab] : []), iconFor(app), el('b', { textContent:app.name }), act);
+    const name = el('b', { textContent:app.name });
+    li.append(...(on ? [grab] : []), iconFor(app), on ? el('div', { className:'who' }, name, choice(app)) : name, act);
     grab.onkeydown = e => {
       const to = e.key === 'ArrowUp' ? li.previousElementSibling : e.key === 'ArrowDown' ? li.nextElementSibling : null;
       if (!to) return;
@@ -645,12 +789,36 @@ function desk(){                       // fill the list in the dialog
     };
     return li;
   };
-  const out = all.filter(a => !apps.includes(a));
-  $('#kept').replaceChildren(...apps.map(a => line(a, true)));
+  const out = all.filter(a => !kept.includes(a));
+  $('#kept').replaceChildren(...kept.map(a => line(a, true)));
   $('#gone').replaceChildren(...out.map(a => line(a, false)));
   $('#goneh').hidden = !out.length;
-  $('#reset').disabled = !out.length && !store.get('switcher-order');
+  $('#reset').disabled = !out.length && !['order', 'folders', 'placed'].some(k => store.get('switcher-' + k));
+  $('#shelf').replaceChildren(...shelves().map(f => {
+    const name = el('input', { value:shelfName(f), maxLength:24, onchange:() => {
+      const text = name.value.trim();
+      if (!text) { name.value = shelfName(f); return; }
+      if (text !== shelfName(f)) keepShelves(shelves().map(x => x.id === f.id ? { id:f.id, name:text } : x));
+    }, onkeydown:e => { if (e.key === 'Enter') { e.preventDefault(); name.blur(); } } });
+    name.setAttribute('aria-label', t('Folder name'));
+    const bin = el('button', { type:'button', className:'act', innerHTML:`<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10"/><path d="M6.5 11h9"/></svg><span>${t('Delete')}</span>`, onclick:() => { keepShelves(shelves().filter(x => x.id !== f.id)); $('#newf').focus({ preventScroll:true }); } });
+    bin.setAttribute('aria-label', `${t('Delete')}: ${shelfName(f)}`);
+    return el('li', {}, name, bin);
+  }));
 }
+const keepShelves = list => { store.set('switcher-folders', list); arrange(); desk(); };
+function choice(app){                  // the folder menu under an app
+  const now = folderOf(app), menu = el('select', { onchange:() => {
+    store.set('switcher-placed', { ...store.get('switcher-placed'), [app.repo]:menu.value }); arrange(); $('#reset').disabled = false;
+  } });
+  menu.append(...[...shelves(), { id:'', name:'' }].map(f => el('option', { value:f.id, textContent:f.id ? shelfName(f) : t('No folder'), selected:f.id === now })));
+  menu.setAttribute('aria-label', `${t('Folder')}: ${app.name}`);
+  return menu;
+}
+$('#newf').onclick = () => {
+  keepShelves([...shelves(), { id:'f' + Date.now().toString(36), name:t('New folder') }]);
+  const input = $('#shelf li:last-child input'); input.focus(); input.select(); input.scrollIntoView({ block:'nearest' });
+};
 function keepOrder(){
   store.set('switcher-order', [...$('#kept').children, ...$('#gone').children].map(li => li.app.repo));
   $('#reset').disabled = false; arrange();
@@ -658,7 +826,7 @@ function keepOrder(){
 let held = null;
 $('#kept').addEventListener('pointerdown', e => {
   const li = e.target.closest('li');   // a mouse can drag the whole line, a finger the handle, so the list still scrolls
-  if (!li || e.button || e.target.closest('.act') || (e.pointerType !== 'mouse' && !e.target.closest('.grab'))) return;
+  if (!li || e.button || e.target.closest('.act, select') || (e.pointerType !== 'mouse' && !e.target.closest('.grab'))) return;
   held = li; li.classList.add('held'); $('#kept').setPointerCapture(e.pointerId);
 });
 $('#kept').addEventListener('pointermove', e => {
@@ -673,7 +841,8 @@ $('#kept').addEventListener('pointermove', e => {
 $('#kept').addEventListener('touchmove', e => { if (held) e.preventDefault(); }, { passive:false });
 for (const end of ['pointerup', 'pointercancel']) $('#kept').addEventListener(end, () => { if (!held) return; held.classList.remove('held'); if (held.moved) keepOrder(); held = null; });
 $('#edit').onclick = () => { desk(); $('#desk').showModal(); };
-$('#reset').onclick = () => { store.set('switcher-order', null); store.set('switcher-removed', []); arrange(); desk(); $('.go2').focus(); };
+$('#reset').onclick = () => { for (const k of ['order', 'folders', 'placed']) store.set('switcher-' + k, null);
+  store.set('switcher-removed', []); arrange(); desk(); $('.go2').focus(); };
 $('#desk').onclick = e => { if (e.target === $('#desk')) $('#desk').close(); };
 
 /* ---------- layout and wallpaper ---------- */
@@ -823,7 +992,7 @@ function sky(){                        // waits until the row has settled on an 
     const list = (focused.float || 'brick').split(' ').sort(() => Math.random() - .5), W = innerWidth;
     const box = n => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect(); };   // just the words, not the whole line
     const about = focused.text1.parentElement;
-    const clear = [...[...document.querySelector('header').children, ...about.querySelector('.acts').children, ...document.querySelectorAll('#row .blank .icon')].map(n => n.getBoundingClientRect()),
+    const clear = [...[...document.querySelector('header').children, ...$('#folders').children, ...about.querySelector('.acts').children, ...document.querySelectorAll('#row .blank .icon')].map(n => n.getBoundingClientRect()),
       ...[focused.text1, about.querySelector('.net'), ...apps.map(a => a.li.firstChild)].map(box)].filter(b => b.width && b.right > 0 && b.left < W);
     // small fields around the window, larger ones behind it
     const win = focused.slot.getBoundingClientRect(), end = $('nav').getBoundingClientRect().top, small = W <= 700, near = small ? 92 : 125, behind = small ? 125 : 200;
@@ -976,7 +1145,7 @@ const find = repo => all.find(a => a.repo === repo);
 const badge = a => { const n = document.createElement('i'); n.textContent = a.name[0].toUpperCase(); return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="${a.color}" d="M0 0h100v100H0z"/><text x="50" y="69" font-family="sans-serif" font-size="54" font-weight="800" text-anchor="middle" fill="#fff">${n.innerHTML}</text></svg>`)}`; };
 window.launcher = {
   symbols:SYMBOLS,
-  apps:() => apps.map(a => ({ repo:a.repo, name:a.name, color:a.color, float:a.float || '', kind:a.kind || '', about:a.about, de:a.de, offline:a.state ? a.state !== 'no' : !!a.offline, tab:!!a.tab, url:a.url, running:!!a.frame,
+  apps:() => kept.map(a => ({ repo:a.repo, name:a.name, color:a.color, float:a.float || '', kind:a.kind || '', about:a.about, de:a.de, offline:a.state ? a.state !== 'no' : !!a.offline, tab:!!a.tab, url:a.url, running:!!a.frame,
     img:a.preview ? new URL(`icons/big-${a.repo}.webp`, location.href).href : a.icon ? new URL(a.icon.replace(/^@/, a.url), location.href).href : badge(a) })),
   lang:() => lang, now:() => current?.repo, busy:() => !!current || !!$('dialog[open]'),
   safe:() => { const s = getComputedStyle($('#probe')); return [parseFloat(s.paddingTop), parseFloat(s.paddingBottom)]; },
@@ -998,7 +1167,10 @@ function style(name){
 }
 function settings(){
   document.querySelectorAll('#set [name=style]').forEach(i => i.checked = i.value === (home ? 'play' : 'classic'));
+  $('#styles').hidden = !home;          // the console look isn't offered any more; whoever still uses it can switch back
   $('#set2').hidden = $('#install').hidden;
+  const last = store.get('switcher-backup');
+  $('#packed').textContent = last ? t('Last backup: {d}').replace('{d}', nice(last)) : t('Saves the data of all your apps in one file, to keep or to load on another device.');
   newest = ''; version(); $('#set').showModal();
   // look whether a newer version is online; without internet only the own one is shown
   fetch('./', { cache:'no-store' }).then(r => r.ok ? r.text() : '').then(page => { newest = page.match(/VERSION = \{ number:'([\d.]+)'/)?.[1] || ''; version(); }).catch(() => {});
@@ -1016,13 +1188,305 @@ $('#ver button').onclick = async () => {        // fetch the new files past the 
 };
 $('#cog').onclick = settings;
 $('#set').onchange = e => {
-  if (e.target.name === 'lang') { store.set('switcher-lang', e.target.value); speak(e.target.value); version(); }
+  if (e.target.name === 'lang') { store.set('switcher-lang', e.target.value); speak(e.target.value); $('#set').close(); settings(); }
   else { store.set('switcher-style', e.target.value); style(e.target.value); }
 };
 $('#set1').onclick = () => { $('#set').close(); $('#edit').onclick(); };
 $('#set2').onclick = () => { $('#set').close(); $('#install').onclick(); };
 $('#set').onclick = e => { if (e.target === $('#set')) $('#set').close(); };
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('close', () => { if (home && !current && !$('dialog[open]')) home.contentWindow.focus(); });
+
+/* ---------- profile ---------- */
+/* The launcher counts the time an app is open and in view. Scores are read from
+   what the games save themselves, which works because all apps share one address. */
+const DAY = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const nice = day => new Date(day + 'T12:00').toLocaleDateString(lang === 'de' ? 'de-AT' : 'en-GB', { day:'numeric', month:'long', year:'numeric' });
+const num = n => Math.floor(Number(n) || 0).toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB');
+let restored = false, ticked = 0;                        // when the time was last counted; 0 while nothing is in view
+function count(){
+  const now = performance.now();
+  if (restored) return;                // a loaded backup must not be written over before the page starts again
+  if (ticked && counting) {
+    const time = store.get('switcher-time') || { since:DAY(), apps:{} }, a = time.apps[counting] ??= { s:0, n:0 };
+    a.s += Math.min(30, (now - ticked) / 1000);   // never more than the gap between two looks, e.g. after the computer slept
+    store.set('switcher-time', time);
+  }
+  counting = current && !document.hidden ? current.repo : ''; ticked = counting ? now : 0;
+}
+let counting = '';
+setInterval(count, 10000);
+document.addEventListener('visibilitychange', count); addEventListener('pagehide', count);
+function opened(app){                  // one more visit, and the days in a row for games
+  const time = store.get('switcher-time') || { since:DAY(), apps:{} }, a = time.apps[app.repo] ??= { s:0, n:0 };
+  a.n++;
+  if (app.kind === 'Game' && time.day !== DAY()) {
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    time.row = time.day === DAY(y) ? (time.row || 0) + 1 : 1; time.most = Math.max(time.most || 0, time.row); time.day = DAY();
+  }
+  store.set('switcher-time', time);
+}
+const streak = time => { const y = new Date(); y.setDate(y.getDate() - 1); return [DAY(), DAY(y)].includes(time.day) ? time.row || 0 : 0; };
+function span(s){
+  const m = Math.floor(s / 60), h = Math.floor(m / 60);
+  return m < 1 ? t('less than a minute') : h < 1 ? `${m} min` : `${h} h${m % 60 ? ` ${m % 60} min` : ''}`;
+}
+const highest = list => Array.isArray(list) ? list.reduce((a, b) => (b?.s || 0) > (a?.s || 0) ? b : a, null) : null;
+const SCORES = {                       // what to show for a game: [text, number, what is put after the number]
+  Emberwing:() => { const s = store.get('emberwing'); return [['Best flight', s?.best, ' m']]; },
+  Bloomhaul:() => { const s = store.get('bloomhaul1'); return [['Coins earned', s?.life], ['Flowers picked', s?.stats?.harv]]; },
+  'Glimmer-Gang':() => { const s = store.get('glimmer-gang.v1'); return [['Best stage', s?.best], ['Wins', s?.rlWins]]; },
+  Tallow:() => { const l = store.get('tallow.best'); return [['Best score', highest(l)?.s], ['Deepest floor', deep(l)]]; },
+  'Hollow-Lantern':() => { const s = store.get('hollow-lantern-v1'); return [['Best score', s?.best], ['Deepest floor', s?.depth]]; }
+};
+const deep = l => Array.isArray(l) ? Math.max(0, ...l.map(x => Number(x?.d) || 0)) : 0;
+const games = () => all.filter(a => a.kind === 'Game');
+/* id, name, what to do, symbol, colour, how far, how far to go */
+const TROPHIES = [
+  ['hello', 'Hello there', 'Open your first app', 'house', '#5b7fd6', c => c.opened, 1],
+  ['explorer', 'Explorer', 'Open 8 different apps', 'pin', '#3fa7b5', c => c.opened, 8],
+  ['night', 'Game night', 'Play 5 different games', 'pad', '#8a62d0', c => c.played, 5],
+  ['hour', 'Warmed up', 'Play for 1 hour', 'clock', '#d98a2b', c => c.time / 3600, 1],
+  ['hours', 'Hooked', 'Play for 10 hours', 'bolt', '#e05a47', c => c.time / 3600, 10],
+  ['days3', 'Regular', 'Play on 3 days in a row', 'leaf', '#4f9e5b', c => c.most, 3],
+  ['days7', 'Every single day', 'Play on 7 days in a row', 'flame', '#e0702f', c => c.most, 7],
+  ['tidy', 'Tidy', 'Make your own folder', 'tag', '#6b7f95', () => (store.get('switcher-folders') || []).some(f => !FOLDERS.some(d => d.id === f.id)), 1],
+  ['safe', 'Better safe', 'Save a backup', 'lock', '#6b7280', () => !!store.get('switcher-backup'), 1],
+  ['sky', 'Sky high', 'Fly 1,000 m in Emberwing', 'cloud', '#c7371f', () => store.get('emberwing')?.best, 1000],
+  ['thumb', 'Green thumb', 'Pick 1,000 flowers in Bloomhaul', 'flower', '#d9608b', () => store.get('bloomhaul1')?.stats?.harv, 1000],
+  ['road', 'Long road', 'Reach stage 10 in Glimmer Gang', 'flag', '#1f7176', () => store.get('glimmer-gang.v1')?.best, 10],
+  ['gang', 'Gang leader', 'Win a journey in Glimmer Gang', 'lantern', '#c98a1e', () => store.get('glimmer-gang.v1')?.rlWins, 1],
+  ['down', 'Down we go', 'Reach floor 5 in Tallow', 'skull', '#5a4f7d', () => deep(store.get('tallow.best')), 5],
+  ['beacon', 'Beacon lit', 'Win a run in Tallow', 'candle', '#a8582f', () => (store.get('tallow.best') || []).some?.(x => x?.w), 1],
+  ['crypt', 'Crypt visitor', 'Reach floor 3 in Hollow Lantern', 'door', '#33523f', () => store.get('hollow-lantern-v1')?.depth, 3],
+  ['keeper', 'Flame keeper', 'Win a run in Hollow Lantern', 'lamp', '#b98a3a', () => store.get('hollow-lantern-v1')?.wins, 1]
+];
+function sums(){
+  const time = store.get('switcher-time') || { since:DAY(), apps:{} }, g = games().map(a => time.apps[a.repo]).filter(Boolean);
+  return { time:g.reduce((n, a) => n + a.s, 0), played:g.filter(a => a.n).length, opened:Object.values(time.apps).filter(a => a.n).length, most:time.most || 0, row:streak(time), since:time.since, apps:time.apps };
+}
+const sofar = (x, c) => { try { return Number(x[5](c)) || 0; } catch { return 0; } };
+function award(quiet){                 // look for new trophies; once won they stay
+  const c = sums(), won = store.get('switcher-trophies') || {}, fresh = TROPHIES.filter(x => !won[x[0]] && sofar(x, c) >= x[6]);
+  if (!fresh.length) return;
+  for (const x of fresh) won[x[0]] = DAY();
+  store.set('switcher-trophies', won);
+  if (!quiet) toast(medal(fresh[0]), fresh.length > 1 ? t('{n} new trophies').replace('{n}', fresh.length) : t(fresh[0][1]), t(fresh.length > 1 ? 'Have a look in your profile' : 'New trophy'), profile);
+}
+const face = (symbol, color) => { const n = el('span', { className:'face', innerHTML:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SYMBOLS[symbol] || SYMBOLS.star}"/></svg>` }); n.style.setProperty('--f', hex(color) || '#8a62d0'); return n; };
+const medal = x => face(x[3], x[4]);
+let toasting;
+function toast(pic, title, text, tap){
+  const b = $('#toast');
+  b.replaceChildren(pic, el('span', {}, el('b', { textContent:title }), text || ''));
+  b.onclick = () => { b.classList.remove('on'); tap?.(); };
+  b.classList.add('on'); clearTimeout(toasting); toasting = setTimeout(() => b.classList.remove('on'), 5000);
+}
+const PICS = ['cat', 'bolt', 'bee', 'flower', 'mushroom', 'flame', 'skull', 'pad', 'sword', 'potion', 'note', 'star'], PAINTS = ['#8a62d0', '#5b7fd6', '#2f95a5', '#4f9e5b', '#c98a1e', '#e0702f', '#d9608b', '#5f6877'];
+const person = () => ({ pic:'cat', color:PAINTS[0], ...store.get('switcher-me') });
+const keepMe = change => { store.set('switcher-me', { ...store.get('switcher-me'), ...change }); picture(); };
+function picture(){
+  const p = person();
+  $('#mine').replaceChildren(face(p.pic, p.color)); $('#face').replaceChildren(face(p.pic, p.color));
+  const [a, b] = $('#pics').children, pressed = (n, on, name) => { n.setAttribute('aria-pressed', on); n.setAttribute('aria-label', name); return n; };
+  if (!a.children.length) {
+    a.append(...PICS.map(s => el('button', { type:'button', onclick:() => keepMe({ pic:s }) })));
+    b.append(...PAINTS.map(c => { const n = el('button', { type:'button', onclick:() => keepMe({ color:c }) }); n.style.background = c; return n; }));
+  }
+  PICS.forEach((s, i) => pressed(a.children[i], s === p.pic, s).replaceChildren(face(s, p.color)));
+  PAINTS.forEach((c, i) => pressed(b.children[i], c === p.color, c));
+}
+function profile(){
+  count(); award(true); picture();
+  const c = sums(), won = store.get('switcher-trophies') || {}, most = Math.max(1, ...games().map(a => c.apps[a.repo]?.s || 0));
+  $('#nick').value = person().name || t('Player 1'); $('#pics').hidden = true;
+  $('#sums').replaceChildren(...[['Play time', span(c.time)], ['Days in a row', c.row], ['Trophies', `${TROPHIES.filter(x => won[x[0]]).length}/${TROPHIES.length}`]].map(([k, v]) => el('div', {}, el('dt', { textContent:t(k) }), el('dd', { textContent:k === 'Play time' && c.time < 60 ? '0 min' : v }))));
+  $('#times').replaceChildren(...games().sort((a, b) => (c.apps[b.repo]?.s || 0) - (c.apps[a.repo]?.s || 0)).map(a => {
+    const s = c.apps[a.repo]?.s || 0, best = (() => { try { return (SCORES[a.repo]?.() || []).filter(x => Number(x[1]) > 0); } catch { return []; } })();
+    const li = el('li', {}, iconFor(a), el('b', { textContent:a.name }), el('span', { textContent:s ? span(s) : best.length ? '' : t('Not played yet') }), el('i'));
+    if (best.length) { li.querySelector('.icon').style.gridRow = 'span 3'; li.append(el('em', { textContent:best.map(x => `${t(x[0])}: ${num(x[1])}${x[2] || ''}`).join(', ') })); }
+    li.style.setProperty('--c', a.color); li.style.setProperty('--p', s / most * 100 + '%');
+    return li;
+  }));
+  $('#cupst').textContent = t('Trophies');
+  $('#cups').replaceChildren(...[...TROPHIES].sort((a, b) => !!won[b[0]] - !!won[a[0]]).map(x => {
+    const has = won[x[0]], n = sofar(x, c), part = !has && x[6] > 1 && n > 0 ? ` (${x[6] <= 10 && n % 1 ? n.toFixed(1).replace('.', lang === 'de' ? ',' : '.') : num(n)}/${num(x[6])})` : '';
+    return el('li', { className:has ? '' : 'no' }, medal(x), el('div', {}, el('b', { textContent:t(x[1]) }), el('span', { textContent:t(x[2]) + part })));
+  }));
+  $('#me .since').textContent = t('Play time is counted from {d} on. The scores come from the games on this device.').replace('{d}', nice(c.since));
+  if (!$('#me').open) $('#me').showModal();
+  $('#me .all').scrollTop = 0; $('#me .go2').focus({ preventScroll:true });
+}
+$('#mine').onclick = profile;
+$('#face').onclick = () => { $('#pics').hidden = !$('#pics').hidden; };
+$('#nick').onchange = () => { keepMe({ name:$('#nick').value.trim() }); $('#nick').value = person().name || t('Player 1'); };
+$('#nick').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#nick').blur(); } };
+
+/* ---------- backup ---------- */
+/* One file with what every app keeps in this browser: its localStorage entries
+   and its databases (Kiln). Logins live elsewhere, and API keys are taken out. */
+const OWNERS = { 'B-sel-Music':/^broesel-/, Bloomhaul:/^bloomhaul/, Convertly:/^convertly/, Emberwing:/^emberwing/, 'Glimmer-Gang':/^glimmer-gang/, 'Hollow-Lantern':/^hollow-lantern/, Kiln:/^(kiln|writer)-/,
+  Kochen:/^kb(\d|_)/, Lebenslauf:/^lebenslauf/, MusicMover:/^tapetotape/, 'TT-Wrapped':/^(tt-)?wrapped/, Tallow:/^tallow/, '':/^(switcher|play)-/ };
+const plain = x => x.toLowerCase().replace(/[^a-z0-9]/g, '');
+function owner(key){                   // which app an entry belongs to; '' is the launcher, '?' unknown
+  for (const [repo, rule] of Object.entries(OWNERS)) if (rule.test(key)) return repo;
+  return all.find(a => plain(a.repo).length > 2 && plain(key).startsWith(plain(a.repo)))?.repo || '?';
+}
+const SECRET = { 'convertly.key':() => null, 'kiln-ai':v => { try { const o = JSON.parse(v); delete o.key; return JSON.stringify(o); } catch { return null; } } };
+const SKIP = /^switcher-(repos|found|hint)$/;
+const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = no; r.readAsDataURL(blob); });
+const bytes = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+async function wrap(v){                // values JSON can't hold are wrapped as { $:kind }
+  if (v === undefined) return { $:'none' };
+  if (typeof v === 'bigint') return { $:'big', v:String(v) };
+  if (typeof v === 'number' && !Number.isFinite(v)) return { $:'num', v:String(v) };
+  if (v === null || typeof v !== 'object') return v;
+  if (v instanceof Date) return { $:'date', v:+v };
+  if (v instanceof Blob) return { $:'blob', type:v.type, name:v.name, v:await b64(v) };
+  if (v instanceof ArrayBuffer) return { $:'buf', v:await b64(new Blob([v])) };
+  if (ArrayBuffer.isView(v)) return { $:'view', kind:v.constructor.name, v:await b64(new Blob([v])) };
+  if (v instanceof Map) return { $:'map', v:await Promise.all([...v].map(wrap)) };
+  if (v instanceof Set) return { $:'set', v:await Promise.all([...v].map(wrap)) };
+  if (Array.isArray(v)) return Promise.all(v.map(wrap));
+  const o = {}; for (const k of Object.keys(v)) o[k] = await wrap(v[k]);
+  return '$' in v ? { $:'obj', v:Object.entries(o) } : o;
+}
+const VIEWS = { Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array, DataView };
+function unwrap(v){
+  if (v === null || typeof v !== 'object') return v;
+  if (Array.isArray(v)) return v.map(unwrap);
+  if (!('$' in v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, unwrap(x)]));
+  switch (v.$) {
+    case 'none': return undefined; case 'big': return BigInt(v.v); case 'num': return Number(v.v); case 'date': return new Date(v.v);
+    case 'blob': return v.name ? new File([bytes(v.v)], v.name, { type:v.type }) : new Blob([bytes(v.v)], { type:v.type });
+    case 'buf': return bytes(v.v).buffer; case 'view': return new (VIEWS[v.kind] || Uint8Array)(bytes(v.v).buffer);
+    case 'map': return new Map(v.v.map(unwrap)); case 'set': return new Set(v.v.map(unwrap));
+    case 'obj': return Object.fromEntries(v.v.map(([k, x]) => [k, unwrap(x)]));
+  }
+}
+const answer = q => new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+async function readBase(name){
+  const q = indexedDB.open(name); let empty = false;
+  q.onupgradeneeded = () => { empty = true; q.transaction.abort(); };   // it doesn't exist, so don't create it
+  let db; try { db = await answer(q); } catch (e) { if (empty) return null; throw e; }
+  try {
+    const stores = [];
+    for (const s of db.objectStoreNames) {
+      const box = db.transaction(s).objectStore(s), [keys, rows] = await Promise.all([answer(box.getAllKeys()), answer(box.getAll())]);
+      stores.push({ name:s, path:box.keyPath, auto:box.autoIncrement, index:[...box.indexNames].map(i => { const x = box.index(i); return { name:x.name, path:x.keyPath, unique:x.unique, multi:x.multiEntry }; }),
+        rows:await Promise.all(keys.map(async (k, i) => [await wrap(k), await wrap(rows[i])])) });
+    }
+    return { name, version:db.version, stores };
+  } finally { db.close(); }
+}
+async function collect(all){           // { app: { local:{key:text}, bases:[…] } }; all also takes the API keys, for undoing
+  const out = {}, part = k => out[owner(k)] ??= { local:{}, bases:[] };
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i); let v = localStorage.getItem(k);
+    if (SKIP.test(k)) continue;
+    if (!all && SECRET[k]) v = SECRET[k](v);
+    if (v !== null) part(k).local[k] = v;
+  }
+  const names = indexedDB.databases ? (await indexedDB.databases()).map(d => d.name) : ['writer-db'];
+  for (const n of names) { const b = await readBase(n); if (b) part(n).bases.push(b); }
+  return out;
+}
+async function writeBase(b){
+  const fill = async (db, clear) => {  // all or nothing: one transaction for the whole database
+    if (!b.stores.length) return;
+    const tx = db.transaction(b.stores.map(s => s.name), 'readwrite'), end = new Promise((ok, no) => { tx.oncomplete = ok; tx.onerror = tx.onabort = () => no(tx.error); });
+    for (const s of b.stores) {
+      const box = tx.objectStore(s.name);
+      if (clear) box.clear();
+      for (const [k, v] of s.rows) s.path == null ? box.put(unwrap(v), unwrap(k)) : box.put(unwrap(v));
+    }
+    await end;
+  };
+  const shape = x => JSON.stringify(x.stores.map(s => [s.name, s.path ?? null]).sort()), now = await readBase(b.name);
+  if (now && now.version >= b.version && shape(now) === shape(b)) {   // the usual case: same build, only the contents change
+    const db = await answer(indexedDB.open(b.name)); try { await fill(db, true); } finally { db.close(); } return;
+  }
+  if (now) await new Promise((ok, no) => { const q = indexedDB.deleteDatabase(b.name); q.onsuccess = ok; q.onerror = () => no(q.error); q.onblocked = () => no(Error('blocked')); });
+  const q = indexedDB.open(b.name, b.version);
+  q.onupgradeneeded = () => { for (const s of b.stores) { const box = q.result.createObjectStore(s.name, { keyPath:s.path ?? null, autoIncrement:!!s.auto }); for (const i of s.index) box.createIndex(i.name, i.path, { unique:i.unique, multiEntry:i.multi }); } };
+  const db = await answer(q); try { await fill(db); } finally { db.close(); }
+}
+async function apply(data, repos){     // replaces what the chosen apps have saved
+  for (const r of repos) for (const b of data[r].bases) await writeBase(b);
+  for (const r of repos) {
+    if (r !== '?') for (const k of Object.keys(localStorage)) if (owner(k) === r && !SECRET[k] && !SKIP.test(k)) localStorage.removeItem(k);
+    for (const [k, v] of Object.entries(data[r].local)) {
+      let text = v;
+      if (k === 'kiln-ai') try { const own = JSON.parse(localStorage.getItem(k))?.key, o = JSON.parse(v); if (own && !o.key) text = JSON.stringify({ ...o, key:own }); } catch {}
+      localStorage.setItem(k, text);
+    }
+  }
+}
+/* A file from outside is only trusted as far as its shape fits. */
+function understand(file){
+  const ok = v => v && typeof v === 'object' && !Array.isArray(v);
+  if (!ok(file) || file.type !== 'brickeys-apps-backup' || file.format !== 1 || !ok(file.data)) return null;
+  const out = {};
+  for (const [r, p] of Object.entries(file.data)) {
+    if (!ok(p) || !ok(p.local) || !Array.isArray(p.bases)) return null;
+    if (!p.bases.every(b => ok(b) && typeof b.name === 'string' && b.version > 0 && Array.isArray(b.stores) && b.stores.every(s => ok(s) && typeof s.name === 'string' && Array.isArray(s.index) && Array.isArray(s.rows) && s.rows.every(x => Array.isArray(x) && x.length === 2)))) return null;
+    out[r] = { local:Object.fromEntries(Object.entries(p.local).filter(([k, v]) => typeof v === 'string' && !SKIP.test(k))), bases:p.bases };
+  }
+  return Object.keys(out).length ? out : null;
+}
+const weight = p => { const n = JSON.stringify(p).length; return n < 1e6 ? `${Math.max(1, Math.round(n / 1000))} KB` : `${(n / 1e6).toFixed(1).replace('.', lang === 'de' ? ',' : '.')} MB`; };
+function sheet(title, text, button, data, go){   // the dialog for both ways: what is in it, with a tick for each app
+  $('#safet').textContent = t(title); $('#safep').textContent = text; $('#safen').textContent = data ? '' : t('Reading…');
+  const repos = data ? [...all.map(a => a.repo), '', '?'].filter(r => data[r]).concat(Object.keys(data).filter(r => r && r !== '?' && !all.some(a => a.repo === r))) : [];
+  const marks = repos.map(r => el('input', { type:'checkbox', checked:true, value:r, onchange:() => $('#doit').disabled = !marks.some(m => m.checked) }));
+  $('#parts').replaceChildren(...repos.map((r, i) => {
+    const a = all.find(x => x.repo === r);
+    return el('li', {}, el('label', {}, marks[i], a ? iconFor(a) : iconFor({ name:r || 'Launcher', icon:r ? '' : 'icons/icon.svg' }), el('b', { textContent:a ? a.name : r === '' ? t('Launcher') : r === '?' ? t('Other') : r }), el('span', { textContent:weight(data[r]) })));
+  }));
+  $('#doit').textContent = t(button); $('#doit').disabled = !repos.length;
+  if (data && !repos.length) $('#safen').textContent = t('Nothing is saved yet.');
+  $('#doit').onclick = () => go(marks.filter(m => m.checked).map(m => m.value));
+  if (!$('#safe').open) $('#safe').showModal();
+}
+$('#pack').onclick = async () => {
+  const text = t('Choose what goes into the file. It can contain personal things like your CV, so keep it to yourself. API keys are left out.');
+  $('#set').close(); sheet('Save backup', text, 'Save file', null);
+  count(); all.forEach(a => a.frame && tell(a));   // running apps save themselves when they are in the background
+  let data; try { data = await collect(); } catch { $('#safen').textContent = t("That didn't work, so nothing was changed. Close other tabs with these apps and try again."); return; }
+  if (!$('#safe').open) return;
+  sheet('Save backup', text, 'Save file', data, async repos => {
+    const file = new File([JSON.stringify({ type:'brickeys-apps-backup', format:1, made:DAY(), launcher:VERSION.number, data:Object.fromEntries(repos.map(r => [r, data[r]])) })], `brickeys-apps-${DAY()}.json`, { type:'application/json' });
+    const share = touch.matches && navigator.canShare?.({ files:[file] });
+    try {
+      if (share) await navigator.share({ files:[file] });
+      else { const a = el('a', { href:URL.createObjectURL(file), download:file.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+    } catch (e) { if (e.name === 'AbortError') return; throw e; }
+    store.set('switcher-backup', DAY()); $('#safe').close();
+    toast(face('lock', '#4f9e5b'), t('Backup saved'), file.name); setTimeout(award, 3000);
+  });
+};
+$('#unpack').onclick = () => { $('#file').value = ''; $('#file').click(); };
+$('#file').onchange = async () => {
+  const f = $('#file').files[0]; if (!f) return;
+  let raw, data = null; try { raw = JSON.parse(await f.text()); data = understand(raw); } catch {}
+  $('#set').close();
+  if (!data) { sheet('Load backup', t("This file isn't a backup from here."), 'Load backup', {}); $('#safen').textContent = ''; return; }
+  const made = /^\d{4}-\d\d-\d\d$/.test(raw.made) ? nice(raw.made) : '?';
+  sheet('Load backup', t('Backup from {d}. What you choose here replaces what these apps have saved on this device.').replace('{d}', made), 'Load backup', data, async repos => {
+    $('#doit').disabled = true; $('#safen').textContent = t('Loading…');
+    all.forEach(a => a.frame && quit(a));          // they would write their old data back
+    await new Promise(r => setTimeout(r, 500));
+    let before;
+    try { before = await collect(true); await apply(data, repos); }
+    catch (e) {
+      console.error(e);
+      try { if (before) await apply(before, repos.filter(r => before[r])); } catch {}
+      $('#safen').textContent = t("That didn't work, so nothing was changed. Close other tabs with these apps and try again."); $('#doit').disabled = false; return;
+    }
+    restored = true; try { sessionStorage.setItem('switcher-restored', '1'); } catch {}
+    history.replaceState(null, '', location.pathname); location.reload();
+  });
+};
+for (const d of ['#me', '#safe']) $(d).addEventListener('click', e => { if (e.target === $(d)) $(d).close(); });
 
 /* ---------- opening and leaving ---------- */
 function zoom(app){                    // keyframes between the card and the full window
@@ -1048,7 +1512,7 @@ function show(app){
   app.li.classList.add('full'); app.page.inert = false;
   if (before || !listed() || calm.matches) paint(rgb(app.color));
   document.title = app.name;
-  used(app);
+  used(app); opened(app); count();
   marks();
   const done = () => { moving = null; if (current === app) { paint(rgb(app.color)); document.body.classList.add('in-app'); inside()?.close(); if (!before) hint(); try { app.frame.contentWindow.focus(); } catch {} } };
   if (before) { before.li.classList.remove('full'); before.li.hidden = !apps.includes(before); before.page.inert = true; tell(before); reveal(app, true); done(); }
@@ -1059,11 +1523,11 @@ function show(app){
 function leave(){
   if (!current) return;
   moving?.finish();
-  const app = current; current = null;
+  const app = current; current = null; count();
   document.body.classList.remove('in-app', 'app-on', 'peek'); drawer(false);
   document.title = "Brickey's apps";
   app.page.inert = true;
-  tell(app); checkAll();
+  tell(app); checkAll(); setTimeout(award, 700);
   if (listed()) { fill(); if (!app.card.isConnected) { tab = 'all'; fill(); } app.card.scrollIntoView({ block:'nearest' }); }
   marks(); reveal(app, true); onScroll();
   const done = () => { moving = null; app.li.classList.remove('full'); app.li.hidden = !apps.includes(app); };
@@ -1275,7 +1739,8 @@ APPS.filter(a => !HIDE.includes(a.repo)).sort((a, b) => rank(a) - rank(b)).forEa
 Object.values(store.get('switcher-found') || {}).filter(a => !a.hide && !HIDE.includes(a.repo) && !APPS.some(b => b.repo === a.repo)).forEach(add);
 $('#gh').href = 'https://github.com/' + USER;
 $('#lang').onclick = () => { const l = lang === 'de' ? 'en' : 'de'; store.set('switcher-lang', l); speak(l); };
-size(); look(view); arrange(); speak(lang); style(store.get('switcher-style')); route();
+size(); look(view); arrange(); speak(lang); style(store.get('switcher-style')); picture(); route();
+try { if (sessionStorage.getItem('switcher-restored')) { sessionStorage.removeItem('switcher-restored'); toast(face('lock', '#4f9e5b'), t('Backup loaded')); } } catch {}
 discover().then(async () => {        // a link to an app that isn't known yet looks for it straight away
   const want = decodeURIComponent(location.hash.slice(1)).toLowerCase();
   if (want && !all.some(a => a.repo.toLowerCase() === want)) await discover(true);

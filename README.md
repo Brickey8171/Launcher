@@ -7,7 +7,10 @@ An app switcher for everything on [Brickey8171's GitHub Pages](https://brickey81
 - **Bar at the bottom:** holds the apps that are running, in the order you opened them. Tap an icon to switch. On a computer it slides away while an app is open; move the mouse to the bottom edge to bring it back. On phones and tablets an open app fills the screen: swipe in from the left edge, or tap the small handle there, to bring the bar out.
 - **Alt + ↑**, the browser's back button or "All apps" returns to the overview.
 - **Windows or List:** the switch at the top changes between big app windows and a card list with favorites, recent apps and sorting. Your choice is remembered.
-- **Settings:** the gear switches the style and the language. "Console" turns the launcher into a playful game console menu with big tiles, a hedgehog, sounds and gamepad support (`play.html`); "Classic" is the usual look. Both show the same apps, and the choice is remembered.
+- **Folders:** tabs above the apps. Games, Tools and Media fill themselves by kind of app; in "Edit" they can be renamed, deleted or added to, and every app can be put in another one.
+- **Profile:** the round picture shows play time, scores and trophies. The launcher counts the time an app is open and in view (`switcher-time`) and reads the scores from what the games save (`SCORES`, `TROPHIES`). A new game gets its play time by itself; its score needs a line in `SCORES`.
+- **Backup:** Settings saves the data of all apps (localStorage and databases) in one file and loads it again, app by app. API keys are left out (`SECRET`). A new app is recognised if its entries start with its repo name; otherwise add a line to `OWNERS`, or it is listed under "Other".
+- **Settings:** language, backup, version. The console look (`play.html`) is no longer offered there; whoever still uses it can switch back to the classic look.
 - **Edit:** sort the home screen by dragging, and remove or add back apps. This is saved in each visitor's own browser.
 - **Offline:** each app shows whether it works offline and whether this browser has saved it already. Opening an app once saves it. The switcher itself also opens offline after the first visit (`sw.js`).
 - **Install it:** the Install button at the top adds the launcher as an app (Chrome, Edge and other Chromium browsers). On iPhone and iPad it shows the steps for Safari.
