@@ -342,7 +342,7 @@ const APPS = [
     de:'Pflück Blumen, stapel sie hoch, verkauf sie und lass deine Inseln wachsen.' },
   { repo:'Glimmer-Gang', name:'Glimmer Gang',       color:'#1f7176', tile:'#2a1b3d', icon:'@icons/apple-touch-icon.png', kind:'Game', updated:'2027-01-01', offline:true, float:'lantern spark mushroom flag', about:'Steer a gang of little lanterns, pick your gates and choose your road.',
     de:'Führ eine Bande kleiner Laternen an, wähl deine Tore und entscheide, wohin der Weg geht.' },
-  { repo:'Tallow',      name:'Tallow',              color:'#8a4a2c', tile:'#16111f', icon:'icons/tallow.svg',            kind:'Game', updated:'2027-01-02', float:'candle skull key potion', about:'You are a candle. Carry your flame ten floors down before you burn away.',
+  { repo:'Tallow',      name:'Tallow',              color:'#8a4a2c', tile:'#16111f', icon:'@apple-touch-icon.png',       kind:'Game', updated:'2027-01-02', offline:true, float:'candle skull key potion', about:'You are a candle. Carry your flame ten floors down before you burn away.',
     de:'Du bist eine Kerze. Trag deine Flamme zehn Stockwerke hinab, bevor du abbrennst.' },
   { repo:'Convertly',   name:'Convertly',           color:'#ff8a57', tile:'#c9572e', icon:'icons/convertly.svg',         kind:'Utilities', updated:'2026-12-18', offline:true, float:'swap file image note', about:'Converts images, audio, video, documents and spreadsheets.',
     de:'Wandelt Bilder, Audio, Videos, Dokumente und Tabellen um.' },
@@ -362,7 +362,7 @@ const HIDE = [];                       // repo names to leave out, e.g. ['Kiln']
 const host = location.hostname.match(/^([\w-]+)\.github\.io$/i);
 const USER = host ? host[1] : 'Brickey8171';
 /* Shown in Settings. Raise the number and set the date with every change that goes online. */
-const VERSION = { number:'1.28', date:'2027-01-02' };
+const VERSION = { number:'1.29', date:'2027-01-02' };
 const BASE = host || location.hostname === 'localhost' ? location.origin + '/' : 'https://' + USER.toLowerCase() + '.github.io/';
 
 const $ = s => document.querySelector(s);
