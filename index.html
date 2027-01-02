@@ -459,7 +459,7 @@ const HIDE = [];                       // repo names to leave out, e.g. ['Kiln']
 const host = location.hostname.match(/^([\w-]+)\.github\.io$/i);
 const USER = host ? host[1] : 'Brickey8171';
 /* Shown in Settings. Raise the number and set the date with every change that goes online. */
-const VERSION = { number:'1.30', date:'2027-01-02' };
+const VERSION = { number:'1.31', date:'2027-01-02' };
 const BASE = host || location.hostname === 'localhost' ? location.origin + '/' : 'https://' + USER.toLowerCase() + '.github.io/';
 
 const $ = s => document.querySelector(s);
@@ -951,6 +951,7 @@ const SYMBOLS = {
   sword:'M21.5 2.5 20.5 8l-9.3 9.3-4.5-4.5L16 3.5zM4.5 11.7l7.8 7.8-1.7 1.7-2.5-2.5-2.6 2.6a1.9 1.9 0 1 1-2.7-2.7l2.6-2.6-2.6-2.6z',
   door:'M4 22V10a8 8 0 0 1 16 0v12h-3V10a5 5 0 0 0-10 0v12zM8.5 22V10a3.5 3.5 0 0 1 7 0v12zM13.8 13.8a1 1 0 1 0 .01 0z',
   shield:'M12 1.5 21 5v6.5c0 5.3-3.8 9-9 11-5.2-2-9-5.7-9-11V5zM12 4.7v14.5c3.7-1.7 6-4.3 6-7.7V7z',
+  block:'M3 3h8.4v5.2H3zM12.6 3H21v5.2h-8.4zM3 9.4h3.6v5.2H3zM7.8 9.4h8.4v5.2H7.8zM17.4 9.4H21v5.2h-3.6zM3 15.8h8.4V21H3zM12.6 15.8H21V21h-8.4z',
   brick:'M2 5h12v6H2zM16 5h6v6h-6zM2 13h6v6H2zM10 13h12v6H10z'
 };
 const random = (a, b) => a + Math.random() * (b - a);
@@ -1281,8 +1282,8 @@ function toast(pic, title, text, tap){
   b.onclick = () => { b.classList.remove('on'); tap?.(); };
   b.classList.add('on'); clearTimeout(toasting); toasting = setTimeout(() => b.classList.remove('on'), 5000);
 }
-const PICS = ['cat', 'bolt', 'bee', 'flower', 'mushroom', 'flame', 'skull', 'pad', 'sword', 'potion', 'note', 'star'], PAINTS = ['#8a62d0', '#5b7fd6', '#2f95a5', '#4f9e5b', '#c98a1e', '#e0702f', '#d9608b', '#5f6877'];
-const person = () => ({ pic:'cat', color:PAINTS[0], ...store.get('switcher-me') });
+const PICS = ['block', 'cat', 'bee', 'flower', 'mushroom', 'flame', 'skull', 'pad', 'sword', 'potion', 'note', 'star'], PAINTS = ['#bf4630', '#8a62d0', '#5b7fd6', '#2f95a5', '#4f9e5b', '#c98a1e', '#e0702f', '#d9608b', '#5f6877'];
+const person = () => ({ pic:'block', color:PAINTS[0], ...store.get('switcher-me') });
 const keepMe = change => { store.set('switcher-me', { ...store.get('switcher-me'), ...change }); picture(); };
 function picture(){
   const p = person();
