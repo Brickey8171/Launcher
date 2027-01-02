@@ -342,6 +342,8 @@ const APPS = [
     de:'Pflück Blumen, stapel sie hoch, verkauf sie und lass deine Inseln wachsen.' },
   { repo:'Glimmer-Gang', name:'Glimmer Gang',       color:'#1f7176', tile:'#2a1b3d', icon:'@icons/apple-touch-icon.png', kind:'Game', updated:'2027-01-01', offline:true, float:'lantern spark mushroom flag', about:'Steer a gang of little lanterns, pick your gates and choose your road.',
     de:'Führ eine Bande kleiner Laternen an, wähl deine Tore und entscheide, wohin der Weg geht.' },
+  { repo:'Tallow',      name:'Tallow',              color:'#8a4a2c', tile:'#16111f', icon:'icons/tallow.svg',            kind:'Game', updated:'2027-01-02', float:'candle skull key potion', about:'You are a candle. Carry your flame ten floors down before you burn away.',
+    de:'Du bist eine Kerze. Trag deine Flamme zehn Stockwerke hinab, bevor du abbrennst.' },
   { repo:'Convertly',   name:'Convertly',           color:'#ff8a57', tile:'#c9572e', icon:'icons/convertly.svg',         kind:'Utilities', updated:'2026-12-18', offline:true, float:'swap file image note', about:'Converts images, audio, video, documents and spreadsheets.',
     de:'Wandelt Bilder, Audio, Videos, Dokumente und Tabellen um.' },
   { repo:'Lebenslauf',  name:'Lebenslauf-Ersteller',color:'#5fd3bc', tile:'#15706b', icon:'@icons/apple-touch-icon.png', kind:'Productivity', updated:'2026-11-27', offline:true, float:'person file pencil mail', about:'Makes a CV and a matching cover letter, then saves them as PDF.',
@@ -360,7 +362,7 @@ const HIDE = [];                       // repo names to leave out, e.g. ['Kiln']
 const host = location.hostname.match(/^([\w-]+)\.github\.io$/i);
 const USER = host ? host[1] : 'Brickey8171';
 /* Shown in Settings. Raise the number and set the date with every change that goes online. */
-const VERSION = { number:'1.27', date:'2027-01-01' };
+const VERSION = { number:'1.28', date:'2027-01-02' };
 const BASE = host || location.hostname === 'localhost' ? location.origin + '/' : 'https://' + USER.toLowerCase() + '.github.io/';
 
 const $ = s => document.querySelector(s);
@@ -770,6 +772,10 @@ const SYMBOLS = {
   spark:'M12.0 1.5L14.4 9.6L22.5 12.0L14.4 14.4L12.0 22.5L9.6 14.4L1.5 12.0L9.6 9.6z',
   mushroom:'M12 2.5c6 0 10 3.8 10 8.5 0 1.5-1 2.3-2.5 2.3h-15C3 13.3 2 12.5 2 11c0-4.7 4-8.5 10-8.5zM8 6.3a1.8 1.8 0 1 0 .01 0zM15.5 7a1.5 1.5 0 1 0 .01 0zM8.8 14.8h6.4l.8 5c.2 1.2-.6 2-1.8 2H9.8c-1.2 0-2-.8-1.8-2z',
   flag:'M5 2h2.2v1.5C11 1.5 13.5 6 20 3.5v10C13.5 16 11 11.5 7.2 13.5V22H5z',
+  candle:'M12 1c2.3 2.4 3.2 3.9 3.2 5.4a3.2 3.2 0 0 1-6.4 0C8.8 4.9 9.7 3.4 12 1zM7 11h10v11H7zM9.3 14v3h1.7v-3zM13 14v3h1.7v-3z',
+  skull:'M12 2c5.5 0 9 3.6 9 8.2 0 2.9-1.4 5-3.5 6.3V21h-2.7v-2h-1.5v2h-2.6v-2H9.2v2H6.5v-4.5C4.4 15.2 3 13.1 3 10.2 3 5.6 6.5 2 12 2zM8.3 8.5a2.3 2.3 0 1 0 .01 0zM15.7 8.5a2.3 2.3 0 1 0 .01 0zM12 13l-1.3 2.5h2.6z',
+  key:'M7 6a6 6 0 0 1 5.7 4H22v4h-2v3h-3.5v-3h-3.8A6 6 0 1 1 7 6zM7 9.8a2.2 2.2 0 1 0 .01 0z',
+  potion:'M8.5 2h7v2.5h-1.2v4.3c3.4 1 5.7 3.7 5.7 6.7 0 3.9-3.5 6.5-8 6.5s-8-2.6-8-6.5c0-3 2.3-5.7 5.7-6.7V4.5H8.5zM7 14.5c1.7 1 3.3 1 5 0s3.3-1 5 0c-.5-1.6-1.7-2.7-3.5-3.3h-3C8.7 11.8 7.5 12.9 7 14.5z',
   brick:'M2 5h12v6H2zM16 5h6v6h-6zM2 13h6v6H2zM10 13h12v6H10z'
 };
 const random = (a, b) => a + Math.random() * (b - a);
@@ -1150,7 +1156,7 @@ const HINTS = [['cat', /\bcats?\b|katze/], ['flame', /\bfire|feuer|dragon|drache
   ['image', /photo|foto|picture|image|\bbild/], ['mail', /\be?-?mail|brief|letter/], ['person', /people|profil|person|friends|freunde|avatar/], ['bubble', /\bchat|message|nachricht|quote|zitat/],
   ['fork', /\beat|essen|food|recipe|rezept|koch|\bcook|meal|restaurant/], ['carrot', /vegetable|gemüse|garden|garten|farm/], ['coin', /\bcoins?\b|münze|\bcash\b/], ['tag', /shop|price|preis|budget|money|geld|einkauf|sale/],
   ['clock', /timer|clock|\buhr|zeit|\btime\b|alarm|calendar|kalender|schedule/], ['chart', /statist|chart|diagram|track|finance|finanz|budget|wrapped/], ['pin', /\bmaps?\b|landkarte|travel|\breise|\broute|\bplaces/],
-  ['lock', /password|passwort|privat|secur|sicher|encrypt/], ['book', /\bbooks?\b|buch|\bread|\blesen|\blearn|\blern|vocab|vokabel/], ['lantern', /lantern|laterne|\blamps?\b/], ['mushroom', /mushroom|\bpilze?\b/], ['flower', /flower|blume|bloom|blüte/], ['leaf', /plant|pflanz|\bnatur|garden|garten/], ['house', /\bhome\b|house|haus|wohn/],
+  ['lock', /password|passwort|privat|secur|sicher|encrypt/], ['book', /\bbooks?\b|buch|\bread|\blesen|\blearn|\blern|vocab|vokabel/], ['candle', /candle|kerze/], ['skull', /skull|dungeon|roguelike|zombie|skelet/], ['key', /\bkeys?\b|escape|schlüssel/], ['potion', /potion|zaubertrank|alchem|\bmagic|magie/], ['lantern', /lantern|laterne|\blamps?\b/], ['mushroom', /mushroom|\bpilze?\b/], ['flower', /flower|blume|bloom|blüte/], ['leaf', /plant|pflanz|\bnatur|garden|garten/], ['house', /\bhome\b|house|haus|wohn/],
   ['note', /music|musik|\bsongs?\b|audio|melod/], ['play', /video|\bfilm|movie|anime|stream/], ['pencil', /draw|zeichn|write|schreib|edit/], ['letter', /\btext|font|schrift|word/], ['pad', /games?\b|\bspiel(?!list)/], ['heart', /love|liebe|dating/]];
 /* The strongest colour in an icon, for the background and the window. */
 async function shades(src){
